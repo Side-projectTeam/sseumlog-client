@@ -10,9 +10,12 @@ import { completeKakaoReauth } from "@/features/user/api";
 import { useReauthStore } from "@/features/user/store";
 import { getApiErrorMessage } from "@/lib/api/client";
 
+import { KakaoSignupConsent } from "./kakao-signup-consent";
+
 /**
  * 카카오 인증을 마치고 백엔드가 돌려보내는 주소.
  * - code: 카카오 로그인 → 로그인 토큰으로 교환
+ * - signupToken: 처음 카카오로 로그인한 사용자 → 필수 동의 후 가입 완료
  * - reauthKey: 회원정보 수정 전 카카오 재인증 → 재인증 토큰으로 교환
  */
 export function KakaoCallback() {
@@ -26,10 +29,11 @@ export function KakaoCallback() {
 
   const code = params.get("code");
   const reauthKey = params.get("reauthKey");
-  const missing = !code && !reauthKey;
+  const signupToken = params.get("signupToken");
+  const missing = !code && !reauthKey && !signupToken;
 
   useEffect(() => {
-    if (started.current || missing) return;
+    if (started.current || signupToken || missing) return;
     started.current = true;
 
     const run = async () => {
@@ -42,7 +46,9 @@ export function KakaoCallback() {
       }
     };
     run().catch((e: unknown) => setError(getApiErrorMessage(e)));
-  }, [code, reauthKey, missing, router, setSession, setReauthToken]);
+  }, [code, reauthKey, signupToken, missing, router, setSession, setReauthToken]);
+
+  if (signupToken) return <KakaoSignupConsent signupToken={signupToken} />;
 
   const message =
     error ?? (missing ? (params.get("message") ?? "카카오 인증에 실패했어요.") : undefined);

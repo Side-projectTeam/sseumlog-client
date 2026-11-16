@@ -4,8 +4,9 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 
+import { AgreementChecks } from "@/components/auth/agreement-checks";
 import { sendEmailCode, signup, verifyEmailCode } from "@/features/auth/api";
 import { signupSchema, type SignupForm as SignupFormValues } from "@/features/auth/schemas";
 import { formatCountdown, useCountdown } from "@/hooks/use-countdown";
@@ -29,13 +30,27 @@ export function SignupForm() {
 
   const {
     register,
+    control,
+    setValue,
     trigger,
     getValues,
     handleSubmit,
     formState: { errors },
   } = useForm<SignupFormValues>({
     resolver: zodResolver(signupSchema),
-    defaultValues: { email: "", password: "", name: "", phoneNumber: "" },
+    defaultValues: {
+      email: "",
+      password: "",
+      name: "",
+      phoneNumber: "",
+      termsAgreed: false,
+      privacyCollectionAgreed: false,
+    },
+  });
+
+  const [termsAgreed, privacyCollectionAgreed] = useWatch({
+    control,
+    name: ["termsAgreed", "privacyCollectionAgreed"],
   });
 
   // TODO: 서버에 휴대폰 인증 API가 생기면 교체. 지금은 1단계에서 입력한 이메일로 인증코드를 보낸다.
@@ -52,7 +67,9 @@ export function SignupForm() {
   });
 
   const goToProfile = async () => {
-    if (await trigger(["email", "password"])) setStep("profile");
+    if (await trigger(["email", "password", "termsAgreed", "privacyCollectionAgreed"])) {
+      setStep("profile");
+    }
   };
 
   // 발송 응답이 몇 초 걸려서, 누르자마자 인증코드 입력칸과 타이머를 띄우고 발송은 뒤에서 진행한다.
@@ -110,6 +127,20 @@ export function SignupForm() {
                 hint="8자 이상 ~ 16자 이하의 영문, 숫자, 특수문자를 포함해 주세요."
                 error={errors.password?.message}
                 {...register("password")}
+              />
+            </div>
+            <div className="mt-[30px]">
+              <AgreementChecks
+                value={{ termsAgreed, privacyCollectionAgreed }}
+                onChange={(next) => {
+                  // 이미 오류가 떠 있을 때만 바로 다시 검사한다. (하나만 체크했을 때 다른 쪽 오류가 먼저 뜨지 않게)
+                  const shouldValidate = !!(errors.termsAgreed || errors.privacyCollectionAgreed);
+                  setValue("termsAgreed", next.termsAgreed, { shouldValidate });
+                  setValue("privacyCollectionAgreed", next.privacyCollectionAgreed, {
+                    shouldValidate,
+                  });
+                }}
+                error={errors.termsAgreed?.message ?? errors.privacyCollectionAgreed?.message}
               />
             </div>
             <PrimaryButton type="button" onClick={goToProfile} className="mt-[30px]">

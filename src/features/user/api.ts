@@ -99,3 +99,8 @@ export async function startKakaoLink(reauthToken: string) {
 export async function sendFeedback(content: string) {
   await apiClient.post<ApiResponse<null>>("/api/users/me/feedbacks", { content });
 }
+
+/** 회원 탈퇴. 현재 비밀번호를 같이 보낸다. */
+export async function withdraw(currentPassword: string) {
+  await apiClient.delete<ApiResponse<null>>("/api/users/me", { data: { currentPassword } });
+}

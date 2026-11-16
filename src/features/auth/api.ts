@@ -33,6 +33,7 @@ export type LoginResponse = {
   userId: number;
   email: string;
   accessToken: string;
+  refreshToken: string;
   tokenType: string;
 };
 
@@ -78,5 +79,27 @@ export async function exchangeKakaoCode(code: string) {
     userId: Number(result.userId ?? 0),
     email: result.email ?? "",
     accessToken: result.accessToken,
+    refreshToken: result.refreshToken,
   };
+}
+
+/**
+ * 처음 카카오로 로그인한 사용자의 필수 약관 동의를 마치고 가입을 완료한다.
+ * 돌려받은 loginCode는 exchangeKakaoCode로 로그인 토큰으로 바꾼다.
+ */
+export async function completeKakaoSignup(body: {
+  signupToken: string;
+  termsAgreed: boolean;
+  privacyCollectionAgreed: boolean;
+}) {
+  const { data } = await apiClient.post<ApiResponse<{ loginCode: string }>>(
+    "/api/auth/kakao/signup/complete",
+    body,
+  );
+  return data.data.loginCode;
+}
+
+/** 서버에서 refresh 토큰을 폐기한다. 실패해도 프론트 로그아웃은 진행한다. */
+export async function logout(refreshToken: string) {
+  await apiClient.post<ApiResponse<null>>("/api/auth/logout", { refreshToken });
 }

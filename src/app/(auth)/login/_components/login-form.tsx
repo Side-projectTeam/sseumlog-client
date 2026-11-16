@@ -35,7 +35,12 @@ export function LoginForm() {
   const loginMutation = useMutation({
     mutationFn: login,
     onSuccess: ({ data }) => {
-      setSession({ userId: data.userId, email: data.email, accessToken: data.accessToken });
+      setSession({
+        userId: data.userId,
+        email: data.email,
+        accessToken: data.accessToken,
+        refreshToken: data.refreshToken,
+      });
       router.replace("/");
     },
   });

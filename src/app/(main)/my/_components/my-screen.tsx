@@ -3,15 +3,19 @@
 import Link from "next/link";
 import { useState } from "react";
 
+import { useLogout } from "@/features/auth/use-logout";
 import { useMyProfile } from "@/features/user/queries";
 
 import { FeedbackSheet } from "./feedback-sheet";
 import { MyHeader } from "./my-header";
 import { ProfileAvatar } from "./profile-avatar";
+import { WithdrawSheet } from "./withdraw-sheet";
 
 export function MyScreen() {
   const { data: profile } = useMyProfile();
   const [feedbackOpen, setFeedbackOpen] = useState(false);
+  const [withdrawOpen, setWithdrawOpen] = useState(false);
+  const logout = useLogout();
 
   // TODO: 개인정보 처리 방침 페이지가 정해지면 연결
   const menus = [
@@ -63,9 +67,30 @@ export function MyScreen() {
             </li>
           ))}
         </ul>
+
+        {/* TODO: 시안에 없는 메뉴. 시안이 나오면 위치·모양 맞추기 */}
+        <div className="mt-3 flex items-center justify-center text-xs text-muted">
+          <button type="button" onClick={() => logout()} className="px-3 py-2">
+            로그아웃
+          </button>
+          <span aria-hidden className="text-[#d9d9d9]">
+            |
+          </span>
+          <button
+            type="button"
+            onClick={() => setWithdrawOpen(true)}
+            disabled={!profile}
+            className="px-3 py-2"
+          >
+            회원 탈퇴
+          </button>
+        </div>
       </div>
 
       {feedbackOpen && <FeedbackSheet onClose={() => setFeedbackOpen(false)} />}
+      {withdrawOpen && profile && (
+        <WithdrawSheet profile={profile} onClose={() => setWithdrawOpen(false)} />
+      )}
     </main>
   );
 }

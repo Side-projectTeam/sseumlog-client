@@ -35,8 +35,9 @@ export function CategoryShelves({ categories, onSelectCategory, onAdd }: Props) 
   );
 
   return (
-    <section aria-label="소비 카테고리" className="relative flex flex-1 flex-col">
-      <div className="flex flex-col gap-[30px] px-5 pt-[30px]">
+    <section aria-label="소비 카테고리" className="relative flex min-h-0 flex-1 flex-col">
+      {/* 시안 간격은 30px. 화면이 낮으면 12px까지 줄인다. */}
+      <div className="flex flex-col gap-[clamp(12px,3.5dvh,30px)] px-5 pt-[clamp(12px,3.5dvh,30px)]">
         {shelves.map((slots, i) => (
           <Shelf
             key={i}
@@ -48,6 +49,8 @@ export function CategoryShelves({ categories, onSelectCategory, onAdd }: Props) 
         ))}
       </div>
 
+      {/* 캐릭터 머리 위 여백. 시안은 70px이고, 화면이 낮으면 0까지 줄어 캐릭터가 오른쪽 아래 선반 옆으로 올라온다. */}
+      <div aria-hidden className="min-h-0 flex-[1_1_70px]" />
       <Floor />
     </section>
   );
@@ -137,7 +140,7 @@ function AddSlot({ preview, onClick }: { preview: string; onClick: () => void })
 
 function Floor() {
   return (
-    <div aria-hidden className="relative mt-auto pt-[70px]">
+    <div aria-hidden className="relative">
       {/* TODO: 캐릭터 원본 에셋으로 교체 (시안 캡쳐에서 잘라낸 임시 이미지) */}
       <Image
         src="/images/home/pig.png"

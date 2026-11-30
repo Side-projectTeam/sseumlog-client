@@ -2,9 +2,9 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "쓸로그",
-    short_name: "쓸로그",
-    description: "쓸로그",
+    name: "씀로그",
+    short_name: "씀로그",
+    description: "씀로그",
     start_url: "/",
     display: "standalone",
     background_color: "#ffffff",

@@ -37,8 +37,6 @@ export async function getHomeSummary(yearMonth: string): Promise<HomeSummary> {
   ]);
   return {
     nickname: profile.nickname || profile.name,
-    // TODO: 알림 API가 생기면 연결
-    hasUnreadNotification: false,
     budgetConfigured: summary.budgetConfigured,
     availableAmount: remainingOf(summary),
     status: summary.consumptionStatus ?? "APPROPRIATE",

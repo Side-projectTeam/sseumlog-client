@@ -24,10 +24,10 @@ export function MyScreen() {
   ];
 
   return (
-    <main className="flex flex-1 flex-col bg-field">
+    <main className="flex flex-1 flex-col bg-field motion-safe:animate-page-in">
       <MyHeader backHref="/" title="마이" />
 
-      <div className="flex flex-col gap-3 px-4 pt-5">
+      <div className="flex flex-col gap-3 px-4 pt-5 lg:mx-auto lg:w-full lg:max-w-[640px] lg:pt-10">
         <section
           aria-label="내 정보"
           className="relative flex h-[100px] items-center gap-5 rounded-xl bg-primary px-4 text-white"

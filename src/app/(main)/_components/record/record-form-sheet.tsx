@@ -305,7 +305,7 @@ function PhotoPicker({
           <span aria-hidden className="absolute inset-0 bg-black/40" />
         </>
       )}
-      {/* TODO: 사진 업로드 API가 생기면 서버에 올리고 받은 주소를 저장. 지금은 기기 안에서만 보이는 임시 주소 */}
+      {/* 고른 사진은 미리보기용 blob: 주소로 들고 있다가, 저장할 때 등록·수정 요청(multipart)에 파일로 함께 올린다. (features/record/api.ts) */}
       <label
         htmlFor={inputId}
         className={cn(

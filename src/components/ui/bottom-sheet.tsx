@@ -2,6 +2,7 @@
 
 import { useEffect, useId, type ReactNode } from "react";
 
+import { useAnimatedClose } from "@/hooks/use-animated-close";
 import { cn } from "@/lib/cn";
 
 type Props = {
@@ -26,10 +27,12 @@ export function BottomSheet({
   children,
 }: Props) {
   const titleId = useId();
+  // 닫기 버튼·바깥·Esc로 닫을 때는 내려가는 애니메이션 뒤에 닫는다.
+  const [closing, requestClose] = useAnimatedClose(onClose);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
+      if (e.key === "Escape") requestClose();
     };
     const { overflow } = document.body.style;
     document.body.style.overflow = "hidden";
@@ -38,16 +41,28 @@ export function BottomSheet({
       document.body.style.overflow = overflow;
       window.removeEventListener("keydown", onKeyDown);
     };
-  }, [onClose]);
+  }, [requestClose]);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center">
-      <div aria-hidden className="absolute inset-0 bg-black/40" onClick={onClose} />
+    <div className="fixed inset-0 z-50 flex items-end justify-center lg:items-center lg:p-6">
+      <div
+        aria-hidden
+        className={cn(
+          "absolute inset-0 bg-black/40",
+          closing ? "animate-fade-out" : "motion-safe:animate-fade-in",
+        )}
+        onClick={requestClose}
+      />
       <section
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className="relative flex max-h-[92dvh] w-full max-w-[500px] flex-col overflow-hidden rounded-t-[20px] bg-white"
+        className={cn(
+          "relative flex max-h-[92dvh] w-full max-w-[500px] flex-col overflow-hidden rounded-t-[20px] bg-white lg:max-h-[85dvh] lg:rounded-[20px]",
+          closing
+            ? "animate-sheet-down lg:animate-pop-out"
+            : "motion-safe:animate-sheet-up lg:motion-safe:animate-pop-in",
+        )}
       >
         <header
           className={cn(
@@ -74,7 +89,7 @@ export function BottomSheet({
             <button
               type="button"
               aria-label="닫기"
-              onClick={onClose}
+              onClick={requestClose}
               className="absolute top-6 right-4 p-1"
             >
               <svg viewBox="0 0 24 24" fill="none" aria-hidden className="size-5">

@@ -12,7 +12,7 @@ export function Button({ variant = "solid", size = "lg", className, ...props }: 
     <button
       type="button"
       className={cn(
-        "rounded-full font-semibold transition-opacity disabled:opacity-60",
+        "rounded-full font-semibold transition-[opacity,transform] duration-150 active:scale-[0.97] disabled:opacity-60 disabled:active:scale-100",
         size === "lg" ? "h-12 text-[15px]" : "h-10 text-sm",
         variant === "solid"
           ? "bg-primary text-white"

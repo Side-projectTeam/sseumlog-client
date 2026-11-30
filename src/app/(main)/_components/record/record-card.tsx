@@ -23,7 +23,7 @@ export function RecordCard({ record, onClick, showDate, showLike }: Props) {
         type="button"
         onClick={onClick}
         aria-label={`${record.place || "거래처 없음"} ${formatPrice(record.price)} 상세 보기`}
-        className="flex w-full flex-col rounded-lg p-1 text-left ring-2 ring-[#e3e6fd] ring-inset"
+        className="flex w-full flex-col rounded-lg p-1 text-left ring-2 ring-[#e3e6fd] transition-[transform,box-shadow] duration-200 ring-inset active:scale-[0.97] lg:hover:-translate-y-1 lg:hover:shadow-[0_8px_20px_rgba(93,94,247,0.15)]"
       >
         <div className="relative w-full">
           <RecordImage

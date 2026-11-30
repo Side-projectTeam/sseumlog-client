@@ -35,7 +35,7 @@ export function KakaoSignupConsent({ signupToken }: { signupToken: string }) {
 
   return (
     <div className="flex w-full max-w-[400px] flex-col text-left">
-      <h1 className="text-xl font-bold">쓸로그 시작하기</h1>
+      <h1 className="text-xl font-bold">씀로그 시작하기</h1>
       <p className="mt-2 text-sm text-muted">서비스 이용을 위해 약관에 동의해 주세요.</p>
 
       <div className="mt-8">

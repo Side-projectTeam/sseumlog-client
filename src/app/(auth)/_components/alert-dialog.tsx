@@ -8,12 +8,12 @@ type Props = {
 // 시안에서 알림 창은 화면 가운데가 아니라 폼 버튼 바로 아래에 뜬다.
 export function AlertDialog({ message, onClose }: Props) {
   return (
-    <div className="fixed inset-0 z-50 bg-black/30 px-5 pt-[calc(env(safe-area-inset-top)+250px)]">
+    <div className="fixed inset-0 z-50 bg-black/30 px-5 pt-[calc(env(safe-area-inset-top)+250px)] motion-safe:animate-fade-in">
       <div
         role="alertdialog"
         aria-modal="true"
         aria-labelledby="alert-dialog-message"
-        className="mx-auto w-full max-w-[400px] rounded-lg bg-white p-3"
+        className="mx-auto w-full max-w-[400px] rounded-lg bg-white p-3 motion-safe:animate-pop-in"
       >
         <p id="alert-dialog-message" className="py-3 text-sm text-ink/80">
           {message}

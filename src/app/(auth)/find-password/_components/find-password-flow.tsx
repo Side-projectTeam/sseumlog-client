@@ -14,11 +14,11 @@ import {
   type ResetPasswordForm,
 } from "@/features/auth/schemas";
 import { getApiErrorMessage } from "@/lib/api/client";
-import { cn } from "@/lib/cn";
 
 import { ResultCard } from "./result-card";
 import { AlertDialog } from "../../_components/alert-dialog";
 import { AuthHeader } from "../../_components/auth-header";
+import { AuthShell } from "../../_components/auth-shell";
 import { PrimaryButton } from "../../_components/primary-button";
 import { TextField } from "../../_components/text-field";
 
@@ -51,62 +51,51 @@ export function FindPasswordFlow() {
   }[step];
 
   return (
-    <main
-      className={cn(
-        "flex min-h-dvh flex-col px-5 pt-[env(safe-area-inset-top)] pb-[calc(env(safe-area-inset-bottom)+16px)]",
-        step === "verify" || step === "done" ? "bg-surface" : "bg-white",
-      )}
-    >
-      <div className="mx-auto flex w-full max-w-[400px] flex-1 flex-col">
-        {header}
+    <AuthShell className={step === "verify" || step === "done" ? "bg-surface" : "bg-white"}>
+      {header}
 
-        {step === "email" && (
-          <EmailStep
-            defaultEmail={email}
-            pending={sendCodeMutation.isPending}
-            onSubmit={sendCode}
-          />
-        )}
-        {step === "verify" && (
-          <VerifyStep
-            email={email}
-            resending={sendCodeMutation.isPending}
-            onResend={() => sendCode(email)}
-            onVerified={(code) => {
-              setVerificationCode(code);
-              setStep("reset");
-            }}
-          />
-        )}
-        {step === "reset" && (
-          <ResetStep
-            email={email}
-            verificationCode={verificationCode}
-            onDone={() => setStep("done")}
-          />
-        )}
-        {step === "done" && (
-          <ResultCard
-            title="비밀번호 재설정"
-            description={
-              <>
-                비밀번호를 재설정 하였습니다.
-                <br />
-                앱으로 돌아가 다시 로그인 해주세요.
-              </>
-            }
+      {step === "email" && (
+        <EmailStep defaultEmail={email} pending={sendCodeMutation.isPending} onSubmit={sendCode} />
+      )}
+      {step === "verify" && (
+        <VerifyStep
+          email={email}
+          resending={sendCodeMutation.isPending}
+          onResend={() => sendCode(email)}
+          onVerified={(code) => {
+            setVerificationCode(code);
+            setStep("reset");
+          }}
+        />
+      )}
+      {step === "reset" && (
+        <ResetStep
+          email={email}
+          verificationCode={verificationCode}
+          onDone={() => setStep("done")}
+        />
+      )}
+      {step === "done" && (
+        <ResultCard
+          title="비밀번호 재설정"
+          description={
+            <>
+              비밀번호를 재설정 하였습니다.
+              <br />
+              앱으로 돌아가 다시 로그인 해주세요.
+            </>
+          }
+        >
+          <PrimaryButton
+            type="button"
+            variant="outline"
+            onClick={() => router.replace("/login")}
+            className="mt-[30px]"
           >
-            <PrimaryButton
-              type="button"
-              variant="outline"
-              onClick={() => router.replace("/login")}
-              className="mt-[30px]"
-            >
-              로그인으로 돌아가기
-            </PrimaryButton>
-          </ResultCard>
-        )}
-      </div>
+            로그인으로 돌아가기
+          </PrimaryButton>
+        </ResultCard>
+      )}
 
       {sendCodeMutation.isError && (
         // 가입되지 않은 이메일이면 서버가 메시지 없이 500을 준다.
@@ -115,7 +104,7 @@ export function FindPasswordFlow() {
           onClose={() => sendCodeMutation.reset()}
         />
       )}
-    </main>
+    </AuthShell>
   );
 }
 

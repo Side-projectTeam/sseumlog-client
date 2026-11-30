@@ -15,6 +15,96 @@
   --color-floor: #dfe2fa;
 
   --font-sans: var(--font-pretendard), system-ui, sans-serif;
+
+  /* 애니메이션. 쓰는 곳에서 motion-safe:를 붙여 '동작 줄이기' 설정을 존중한다. */
+  --ease-spring: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  --animate-fade-in: fade-in 0.28s var(--ease-soft) both;
+  --animate-fade-out: fade-out 0.24s ease-in both;
+  --animate-sheet-up: sheet-up 0.5s var(--ease-spring) both;
+  --animate-sheet-down: sheet-down 0.26s cubic-bezier(0.4, 0, 1, 1) both;
+  --animate-pop-in: pop-in 0.4s var(--ease-soft) both;
+  --animate-pop-out: pop-out 0.22s ease-in both;
+  --animate-rise-in: rise-in 0.55s var(--ease-soft) both;
+  /* 끝나면 transform을 남기지 않는다 (남으면 안의 fixed 시트 위치 기준이 화면 대신 main이 된다) */
+  --animate-page-in: page-in 0.5s var(--ease-soft) backwards;
+  --animate-float: float 3.2s ease-in-out infinite;
+  --animate-drift: drift 16s ease-in-out infinite;
+  --animate-sheen: sheen 9s ease-in-out infinite backwards;
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes fade-out {
+    to {
+      opacity: 0;
+    }
+  }
+  @keyframes sheet-up {
+    from {
+      transform: translateY(100%);
+    }
+  }
+  @keyframes sheet-down {
+    to {
+      transform: translateY(100%);
+    }
+  }
+  @keyframes pop-in {
+    from {
+      opacity: 0;
+      transform: scale(0.94) translateY(10px);
+    }
+  }
+  @keyframes pop-out {
+    to {
+      opacity: 0;
+      transform: scale(0.96) translateY(6px);
+    }
+  }
+  /* 목록 항목이 하나씩 떠오르며 나타난다 (style의 animationDelay로 순서를 준다) */
+  @keyframes rise-in {
+    from {
+      opacity: 0;
+      transform: translateY(14px) scale(0.96);
+    }
+  }
+  @keyframes page-in {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+  }
+  /* 흐린 배경이 물감처럼 천천히 흐른다 */
+  @keyframes drift {
+    0%,
+    100% {
+      transform: translate(0, 0) rotate(0deg);
+    }
+    33% {
+      transform: translate(3%, -3%) rotate(5deg) scale(1.04);
+    }
+    66% {
+      transform: translate(-3%, 3%) rotate(-4deg) scale(1.02);
+    }
+  }
+  /* 빛 한 줄기가 지나간 뒤 잠시 쉰다 */
+  @keyframes sheen {
+    0% {
+      transform: translateX(-100%);
+    }
+    22%,
+    100% {
+      transform: translateX(100%);
+    }
+  }
+  @keyframes float {
+    50% {
+      transform: translateY(-5px);
+    }
+  }
 }
 
 body {

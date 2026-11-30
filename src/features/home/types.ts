@@ -16,7 +16,6 @@ export type CategoryId = (typeof CATEGORY_IDS)[number];
 
 export type HomeSummary = {
   nickname: string;
-  hasUnreadNotification: boolean;
   /** 이 달 예산을 설정했는지 */
   budgetConfigured: boolean;
   /** 이번 달 남은 사용 가능 금액 (원) */

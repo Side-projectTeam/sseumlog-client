@@ -14,15 +14,19 @@ const ADD_SLOT_PREVIEWS = [
   "/images/categories/cafe.png",
 ];
 
-type Slot = { type: "category"; id: CategoryId } | { type: "empty"; preview: string };
+type Slot =
+  | { type: "category"; id: CategoryId }
+  // order: 빈칸 순서. 칸마다 흐르는 타이밍을 어긋나게 해서 물결처럼 보이게 한다.
+  | { type: "empty"; preview: string; order: number };
 
 type Props = {
   categories: CategoryId[];
-  onSelectCategory: (id: CategoryId) => void;
+  /** 선반 아이콘은 기록한 카테고리를 보여줄 뿐, 누르면 카테고리 구분 없이 전체 기록을 연다 */
+  onOpenRecords: () => void;
   onAdd: () => void;
 };
 
-export function CategoryShelves({ categories, onSelectCategory, onAdd }: Props) {
+export function CategoryShelves({ categories, onOpenRecords, onAdd }: Props) {
   let index = 0;
   let emptyIndex = 0;
   const shelves = SHELF_SLOTS.map((count) =>
@@ -30,24 +34,33 @@ export function CategoryShelves({ categories, onSelectCategory, onAdd }: Props) 
       const id = categories[index++];
       return id
         ? { type: "category", id }
-        : { type: "empty", preview: ADD_SLOT_PREVIEWS[emptyIndex++ % ADD_SLOT_PREVIEWS.length] };
+        : {
+            type: "empty",
+            preview: ADD_SLOT_PREVIEWS[emptyIndex % ADD_SLOT_PREVIEWS.length],
+            order: emptyIndex++,
+          };
     }),
   );
 
   return (
-    <section aria-label="소비 카테고리" className="relative flex flex-1 flex-col">
-      <div className="flex flex-col gap-[30px] px-5 pt-[30px]">
+    <section aria-label="소비 카테고리" className="relative flex min-h-0 flex-1 flex-col">
+      {/* 시안 간격은 30px. 화면이 낮으면 12px까지 줄인다. */}
+      {/* 넓은 화면(lg)에서는 시안 폭(모바일 한 열)으로 가운데에 둔다. */}
+      <div className="flex flex-col gap-[clamp(12px,3.5dvh,30px)] px-5 pt-[clamp(12px,3.5dvh,30px)] lg:mx-auto lg:w-full lg:max-w-[440px] lg:pt-[clamp(30px,8dvh,80px)]">
         {shelves.map((slots, i) => (
           <Shelf
             key={i}
             slots={slots}
+            firstIndex={SHELF_SLOTS.slice(0, i).reduce((a, b) => a + b, 0)}
             align={i === 0 ? "start" : "end"}
-            onSelectCategory={onSelectCategory}
+            onOpenRecords={onOpenRecords}
             onAdd={onAdd}
           />
         ))}
       </div>
 
+      {/* 캐릭터 머리 위 여백. 시안은 70px이고, 화면이 낮으면 0까지 줄어 캐릭터가 오른쪽 아래 선반 옆으로 올라온다. */}
+      <div aria-hidden className="min-h-0 flex-[1_1_70px]" />
       <Floor />
     </section>
   );
@@ -55,22 +68,27 @@ export function CategoryShelves({ categories, onSelectCategory, onAdd }: Props) 
 
 function Shelf({
   slots,
+  firstIndex,
   align,
-  onSelectCategory,
+  onOpenRecords,
   onAdd,
-}: { slots: Slot[]; align: "start" | "end" } & Pick<Props, "onSelectCategory" | "onAdd">) {
+}: { slots: Slot[]; firstIndex: number; align: "start" | "end" } & Pick<
+  Props,
+  "onOpenRecords" | "onAdd"
+>) {
   return (
     <div className={cn("flex flex-col", align === "end" && "items-end")}>
       <ul className="relative z-[1] flex">
         {slots.map((slot, i) => (
           <li
             key={slot.type === "category" ? slot.id : `empty-${i}`}
-            className="flex h-[70px] w-[77px] items-end justify-center"
+            className="flex h-[70px] w-[77px] items-end justify-center motion-safe:animate-rise-in"
+            style={{ animationDelay: `${120 + (firstIndex + i) * 55}ms` }}
           >
             {slot.type === "category" ? (
-              <CategoryItem id={slot.id} onClick={() => onSelectCategory(slot.id)} />
+              <CategoryItem id={slot.id} onClick={onOpenRecords} />
             ) : (
-              <AddSlot preview={slot.preview} onClick={onAdd} />
+              <AddSlot preview={slot.preview} order={slot.order} onClick={onAdd} />
             )}
           </li>
         ))}
@@ -90,9 +108,9 @@ function CategoryItem({ id, onClick }: { id: CategoryId; onClick: () => void }) 
   return (
     <button
       type="button"
-      aria-label={`${name} 소비 기록 보기`}
+      aria-label={`${name}, 전체 소비 기록 보기`}
       onClick={onClick}
-      className="flex h-[60px] items-end"
+      className="flex h-[60px] origin-bottom items-end transition-transform duration-200 ease-[var(--ease-spring)] hover:-translate-y-1 active:scale-90"
     >
       {image ? (
         <Image src={image} width={106} height={92} alt="" className="max-h-full w-auto" />
@@ -107,22 +125,38 @@ function CategoryItem({ id, onClick }: { id: CategoryId; onClick: () => void }) 
 }
 
 // Figma: 64×64, 배경 #FFFFFF 10%, + 선 3px Brand/Purple/Primary
-function AddSlot({ preview, onClick }: { preview: string; onClick: () => void }) {
+function AddSlot({
+  preview,
+  order,
+  onClick,
+}: {
+  preview: string;
+  order: number;
+  onClick: () => void;
+}) {
   return (
     <button
       type="button"
       aria-label="소비방 꾸미기"
       onClick={onClick}
-      className="relative mb-1 flex size-16 items-center justify-center overflow-hidden rounded-[14px] text-primary ring-1 ring-white/80 ring-inset"
+      className="relative mb-1 flex size-16 items-center justify-center overflow-hidden rounded-[14px] text-primary ring-1 ring-white/80 transition-transform duration-200 ease-[var(--ease-spring)] ring-inset hover:scale-105 active:scale-90"
     >
       <Image
         src={preview}
         width={106}
         height={92}
         alt=""
-        className="absolute inset-0 size-full scale-125 object-cover opacity-80 blur-[7px]"
+        // 흐린 그림이 천천히 일렁이며 흐른다. 칸마다 시작 지점을 달리해 같이 움직이지 않게 한다.
+        className="absolute inset-0 size-full scale-125 object-cover opacity-80 blur-[7px] motion-safe:animate-drift"
+        style={{ animationDelay: `${-order * 5}s` }}
       />
       <span aria-hidden className="absolute inset-0 bg-white/10" />
+      {/* 빛이 왼쪽 칸부터 차례로 쓸고 지나간다 */}
+      <span
+        aria-hidden
+        className="absolute inset-0 bg-[linear-gradient(110deg,transparent_25%,rgba(255,255,255,0.22)_50%,transparent_75%)] motion-safe:animate-sheen motion-reduce:hidden"
+        style={{ animationDelay: `${2 + order * 0.25}s` }}
+      />
       <svg viewBox="0 0 20 20" fill="none" aria-hidden className="relative size-5">
         <path
           d="M10 1.5v17M1.5 10h17"
@@ -137,7 +171,7 @@ function AddSlot({ preview, onClick }: { preview: string; onClick: () => void })
 
 function Floor() {
   return (
-    <div aria-hidden className="relative mt-auto pt-[70px]">
+    <div aria-hidden className="relative">
       {/* TODO: 캐릭터 원본 에셋으로 교체 (시안 캡쳐에서 잘라낸 임시 이미지) */}
       <Image
         src="/images/home/pig.png"
@@ -145,7 +179,7 @@ function Floor() {
         height={249}
         alt=""
         priority
-        className="absolute bottom-[18px] left-[25px] z-[1] w-[157px]"
+        className="absolute bottom-[18px] left-[25px] z-[1] w-[157px] motion-safe:animate-float lg:left-[calc(50%-195px)]"
       />
       <div className="h-5 bg-shelf" />
       <div className="h-[54px] border-t border-[#d3d8f8] bg-floor" />

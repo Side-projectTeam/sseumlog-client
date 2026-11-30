@@ -42,8 +42,12 @@ export function RecordListSheet({ nickname, category, onCreate, onSelect, onClos
           Array.from({ length: 5 }, (_, i) => (
             <li key={i} aria-hidden className="aspect-[3/4] animate-pulse rounded-lg bg-field" />
           ))}
-        {records?.map((record) => (
-          <li key={record.id}>
+        {records?.map((record, i) => (
+          <li
+            key={record.id}
+            className="motion-safe:animate-rise-in"
+            style={{ animationDelay: `${120 + Math.min(i, 14) * 40}ms` }}
+          >
             <RecordCard record={record} onClick={() => onSelect(record.id)} showDate />
           </li>
         ))}

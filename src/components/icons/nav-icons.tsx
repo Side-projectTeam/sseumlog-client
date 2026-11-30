@@ -34,14 +34,3 @@ export function UserIcon(props: IconProps) {
     </svg>
   );
 }
-
-export function BellIcon(props: IconProps) {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden {...props}>
-      <path
-        fill="currentColor"
-        d="M12 2a1.5 1.5 0 0 1 1.5 1.5v.6a6.8 6.8 0 0 1 5.3 6.6v4.1l1.9 2.6c.5.7 0 1.6-.8 1.6H4.1c-.8 0-1.3-.9-.8-1.6l1.9-2.6v-4.1a6.8 6.8 0 0 1 5.3-6.6v-.6A1.5 1.5 0 0 1 12 2Zm-2.6 18h5.2a2.6 2.6 0 0 1-5.2 0Z"
-      />
-    </svg>
-  );
-}

@@ -1,6 +1,7 @@
 import localFont from "next/font/local";
 
 import { Providers } from "@/components/providers";
+import { InstallPrompt } from "@/components/pwa/install-prompt";
 import { OfflineBanner } from "@/components/pwa/offline-banner";
 import { ServiceWorkerRegister } from "@/components/pwa/service-worker-register";
 
@@ -44,6 +45,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           {children}
         </Providers>
         <ServiceWorkerRegister />
+        <InstallPrompt />
       </body>
     </html>
   );

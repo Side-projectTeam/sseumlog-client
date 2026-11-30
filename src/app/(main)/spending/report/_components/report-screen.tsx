@@ -31,7 +31,7 @@ export function ReportScreen() {
   });
 
   return (
-    <main className="flex flex-1 flex-col bg-field">
+    <main className="flex flex-1 flex-col bg-field motion-safe:animate-page-in">
       <header className="bg-primary px-5 pt-[env(safe-area-inset-top)] pb-[60px] text-white lg:pt-4">
         <div className="flex h-12 items-center lg:mx-auto lg:w-full lg:max-w-[720px]">
           <Link href="/spending" aria-label="뒤로 가기" className="-ml-1 p-1">

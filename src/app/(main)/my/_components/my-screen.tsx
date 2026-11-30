@@ -24,7 +24,7 @@ export function MyScreen() {
   ];
 
   return (
-    <main className="flex flex-1 flex-col bg-field">
+    <main className="flex flex-1 flex-col bg-field motion-safe:animate-page-in">
       <MyHeader backHref="/" title="마이" />
 
       <div className="flex flex-col gap-3 px-4 pt-5 lg:mx-auto lg:w-full lg:max-w-[640px] lg:pt-10">

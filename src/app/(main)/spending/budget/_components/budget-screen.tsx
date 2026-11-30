@@ -23,7 +23,7 @@ export function BudgetScreen() {
   const { data: budget } = useBudget(month?.key);
 
   return (
-    <main className="flex flex-1 flex-col bg-field">
+    <main className="flex flex-1 flex-col bg-field motion-safe:animate-page-in">
       <header className="relative z-[1] flex h-12 items-center bg-white px-4 pt-[env(safe-area-inset-top)] shadow-[0_2px_4px_rgba(0,0,0,0.06)]">
         <Link href="/spending" aria-label="뒤로 가기" className="-ml-1 p-1">
           <svg viewBox="0 0 24 24" fill="none" aria-hidden className="size-6">

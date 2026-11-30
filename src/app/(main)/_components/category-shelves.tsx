@@ -97,7 +97,7 @@ function CategoryItem({ id, onClick }: { id: CategoryId; onClick: () => void }) 
       type="button"
       aria-label={`${name}, 전체 소비 기록 보기`}
       onClick={onClick}
-      className="flex h-[60px] items-end"
+      className="flex h-[60px] origin-bottom items-end transition-transform duration-200 ease-[var(--ease-spring)] hover:-translate-y-1 active:scale-90"
     >
       {image ? (
         <Image src={image} width={106} height={92} alt="" className="max-h-full w-auto" />
@@ -118,7 +118,7 @@ function AddSlot({ preview, onClick }: { preview: string; onClick: () => void })
       type="button"
       aria-label="소비방 꾸미기"
       onClick={onClick}
-      className="relative mb-1 flex size-16 items-center justify-center overflow-hidden rounded-[14px] text-primary ring-1 ring-white/80 ring-inset"
+      className="relative mb-1 flex size-16 items-center justify-center overflow-hidden rounded-[14px] text-primary ring-1 ring-white/80 transition-transform duration-200 ease-[var(--ease-spring)] ring-inset hover:scale-105 active:scale-90"
     >
       <Image
         src={preview}

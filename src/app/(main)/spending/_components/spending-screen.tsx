@@ -33,7 +33,7 @@ export function SpendingScreen() {
   const { data: records } = useRecords({ yearMonth: selected?.key }, { enabled: !!selected });
 
   return (
-    <main className="flex flex-1 flex-col bg-white">
+    <main className="flex flex-1 flex-col bg-white motion-safe:animate-page-in">
       <header className="relative z-[1] flex h-[50px] items-center bg-white px-5 pt-[env(safe-area-inset-top)] shadow-[0_2px_4px_rgba(0,0,0,0.06)]">
         {/* TODO: 로고 이미지로 교체 */}
         <span className="flex size-[22px] items-center justify-center bg-[#d9d9d9] text-[5px] font-bold lg:hidden">

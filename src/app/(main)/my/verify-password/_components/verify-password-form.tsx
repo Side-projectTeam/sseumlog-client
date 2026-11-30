@@ -55,7 +55,7 @@ export function VerifyPasswordForm() {
     (passwordMutation.isError ? getApiErrorMessage(passwordMutation.error) : undefined);
 
   return (
-    <main className="flex flex-1 flex-col bg-field">
+    <main className="flex flex-1 flex-col bg-field motion-safe:animate-page-in">
       <MyHeader backHref="/my" />
 
       <div className="flex flex-col px-4 pt-6 lg:mx-auto lg:w-full lg:max-w-[480px] lg:pt-10">

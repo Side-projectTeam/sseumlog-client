@@ -51,12 +51,16 @@ export function MonthPickerDialog({ value, max, onApply, onClose }: Props) {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center px-10">
-      <div aria-hidden className="absolute inset-0 bg-black/40" onClick={onClose} />
+      <div
+        aria-hidden
+        className="absolute inset-0 bg-black/40 motion-safe:animate-fade-in"
+        onClick={onClose}
+      />
       <section
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className="relative w-full max-w-[280px] rounded-xl bg-white px-4 pt-4 pb-4"
+        className="relative w-full max-w-[280px] rounded-xl bg-white px-4 pt-4 pb-4 motion-safe:animate-pop-in"
       >
         <header className="relative text-center">
           <h2 id={titleId} className="text-[13px] font-medium">

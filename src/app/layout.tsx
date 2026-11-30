@@ -1,3 +1,4 @@
+import { GoogleAnalytics } from "@next/third-parties/google";
 import localFont from "next/font/local";
 
 import { Providers } from "@/components/providers";
@@ -15,6 +16,8 @@ const pretendard = localFont({
   weight: "45 920",
   display: "swap",
 });
+
+const GA_ID = process.env.NEXT_PUBLIC_GA_ID;
 
 export const metadata: Metadata = {
   title: "씀로그",
@@ -49,6 +52,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <InstallPrompt />
         <Toaster />
       </body>
+      {/* 측정 ID는 Vercel Production 환경 변수에만 넣어서 운영에서만 수집한다. (미리보기·로컬은 수집 안 함) */}
+      {GA_ID && <GoogleAnalytics gaId={GA_ID} />}
     </html>
   );
 }

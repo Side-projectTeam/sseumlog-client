@@ -29,6 +29,8 @@ type ExpenseResponse = {
   emotion: ServerEmotion;
   memo: string | null;
   merchant: string | null;
+  // TODO: 서버에 필드가 생기기 전이라 없을 수 있다. 서버 반영 후 필수로 바꾸고, 필드 이름이 다르면 맞춘다.
+  unplanned?: boolean;
 };
 
 type ExpenseRequest = {
@@ -39,6 +41,7 @@ type ExpenseRequest = {
   emotion: ServerEmotion;
   memo: string;
   merchant: string;
+  unplanned: boolean;
 };
 
 function toRecord(expense: ExpenseResponse): SpendingRecord {
@@ -52,6 +55,7 @@ function toRecord(expense: ExpenseResponse): SpendingRecord {
     emotion: fromServerEmotion[expense.emotion],
     memo: expense.memo ?? "",
     place: expense.merchant ?? "",
+    unplanned: expense.unplanned ?? false,
     liked: useLikeStore.getState().likedIds.includes(expense.id),
   };
 }
@@ -66,6 +70,7 @@ async function toFormData(input: SpendingRecordInput) {
     emotion: SERVER_EMOTION[input.emotion],
     memo: input.memo,
     merchant: input.place,
+    unplanned: input.unplanned,
   };
   const form = new FormData();
   form.append("request", new Blob([JSON.stringify(request)], { type: "application/json" }));

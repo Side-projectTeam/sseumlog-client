@@ -29,8 +29,11 @@ export function sortRecords(records: SpendingRecord[], sort: RecordSort) {
         (a, b) =>
           satisfactionRank[a.satisfaction] - satisfactionRank[b.satisfaction] || byRecent(a, b),
       );
-    // TODO: 기록에 '계획 외 소비' 여부가 생기면 정렬 기준 추가. 지금은 최근 등록 순과 같다.
+    // 계획 외 소비를 먼저, 같은 묶음 안에서는 최근 등록 순
     case "unplanned":
+      return records.toSorted(
+        (a, b) => Number(b.unplanned) - Number(a.unplanned) || byRecent(a, b),
+      );
     case "recent":
       return records.toSorted(byRecent);
   }

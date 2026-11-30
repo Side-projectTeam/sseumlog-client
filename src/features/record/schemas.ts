@@ -21,6 +21,7 @@ export const recordFormSchema = z.object({
   ),
   memo: z.string().max(50, "한줄메모는 50자까지 쓸 수 있어요."),
   place: z.string().max(30, "거래처는 30자까지 쓸 수 있어요."),
+  unplanned: z.boolean(),
 });
 
 export type RecordFormValues = z.infer<typeof recordFormSchema>;

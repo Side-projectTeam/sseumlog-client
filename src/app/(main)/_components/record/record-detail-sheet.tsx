@@ -102,7 +102,11 @@ function RecordDetail({
       )}
 
       <div className="mt-3 flex gap-1.5">
-        {[satisfactionLabel(record.satisfaction), emotionLabel(record.emotion)].map((label) => (
+        {[
+          satisfactionLabel(record.satisfaction),
+          emotionLabel(record.emotion),
+          ...(record.unplanned ? ["계획 외 소비"] : []),
+        ].map((label) => (
           <span key={label} className="rounded-full bg-primary px-3 py-1 text-xs text-white">
             {label}
           </span>

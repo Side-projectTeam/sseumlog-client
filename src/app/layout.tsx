@@ -16,12 +16,12 @@ const pretendard = localFont({
 });
 
 export const metadata: Metadata = {
-  title: "픽 LOG",
-  description: "픽 LOG",
-  applicationName: "픽 LOG",
+  title: "씀로그",
+  description: "씀로그",
+  applicationName: "씀로그",
   appleWebApp: {
     capable: true,
-    title: "픽 LOG",
+    title: "씀로그",
     statusBarStyle: "black-translucent",
   },
   icons: {

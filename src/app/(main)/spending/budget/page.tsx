@@ -3,7 +3,7 @@ import { BudgetScreen } from "./_components/budget-screen";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "예산 설정 | 픽 LOG",
+  title: "예산 설정 | 씀로그",
 };
 
 export default function BudgetPage() {

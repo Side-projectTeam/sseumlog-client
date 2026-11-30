@@ -22,7 +22,7 @@ export function AuthShell({ className = "bg-white", children }: Props) {
       >
         {/* TODO: 로고 이미지로 교체 */}
         <span className="absolute top-10 left-20 flex size-9 items-center justify-center bg-[#d9d9d9] text-[8px] font-bold text-ink">
-          픽 LOG
+          씀로그
         </span>
         <p className="text-5xl leading-[1.3] font-bold text-white">
           내 소비를 기록하고

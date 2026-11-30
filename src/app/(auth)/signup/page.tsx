@@ -4,7 +4,7 @@ import { SignupForm } from "./_components/signup-form";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "회원가입 | 픽 LOG",
+  title: "회원가입 | 씀로그",
 };
 
 export default function SignupPage() {

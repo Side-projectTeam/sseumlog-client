@@ -18,11 +18,12 @@ type Slot = { type: "category"; id: CategoryId } | { type: "empty"; preview: str
 
 type Props = {
   categories: CategoryId[];
-  onSelectCategory: (id: CategoryId) => void;
+  /** 선반 아이콘은 기록한 카테고리를 보여줄 뿐, 누르면 카테고리 구분 없이 전체 기록을 연다 */
+  onOpenRecords: () => void;
   onAdd: () => void;
 };
 
-export function CategoryShelves({ categories, onSelectCategory, onAdd }: Props) {
+export function CategoryShelves({ categories, onOpenRecords, onAdd }: Props) {
   let index = 0;
   let emptyIndex = 0;
   const shelves = SHELF_SLOTS.map((count) =>
@@ -43,7 +44,7 @@ export function CategoryShelves({ categories, onSelectCategory, onAdd }: Props) 
             key={i}
             slots={slots}
             align={i === 0 ? "start" : "end"}
-            onSelectCategory={onSelectCategory}
+            onOpenRecords={onOpenRecords}
             onAdd={onAdd}
           />
         ))}
@@ -59,9 +60,9 @@ export function CategoryShelves({ categories, onSelectCategory, onAdd }: Props) 
 function Shelf({
   slots,
   align,
-  onSelectCategory,
+  onOpenRecords,
   onAdd,
-}: { slots: Slot[]; align: "start" | "end" } & Pick<Props, "onSelectCategory" | "onAdd">) {
+}: { slots: Slot[]; align: "start" | "end" } & Pick<Props, "onOpenRecords" | "onAdd">) {
   return (
     <div className={cn("flex flex-col", align === "end" && "items-end")}>
       <ul className="relative z-[1] flex">
@@ -71,7 +72,7 @@ function Shelf({
             className="flex h-[70px] w-[77px] items-end justify-center"
           >
             {slot.type === "category" ? (
-              <CategoryItem id={slot.id} onClick={() => onSelectCategory(slot.id)} />
+              <CategoryItem id={slot.id} onClick={onOpenRecords} />
             ) : (
               <AddSlot preview={slot.preview} onClick={onAdd} />
             )}
@@ -93,7 +94,7 @@ function CategoryItem({ id, onClick }: { id: CategoryId; onClick: () => void }) 
   return (
     <button
       type="button"
-      aria-label={`${name} 소비 기록 보기`}
+      aria-label={`${name}, 전체 소비 기록 보기`}
       onClick={onClick}
       className="flex h-[60px] items-end"
     >

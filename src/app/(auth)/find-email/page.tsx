@@ -4,7 +4,7 @@ import { FindEmailForm } from "./_components/find-email-form";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "이메일 찾기 | 쓸로그",
+  title: "이메일 찾기 | 픽 LOG",
 };
 
 export default function FindEmailPage() {

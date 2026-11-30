@@ -73,7 +73,7 @@ export function InstallPrompt() {
 
   return (
     <BottomSheet
-      title="쓸로그 앱으로 설치하기"
+      title="픽 LOG 앱으로 설치하기"
       description="홈 화면에 추가하면 앱처럼 바로 열고, 화면도 더 넓게 쓸 수 있어요."
       titleAlign="center"
       onClose={snooze}

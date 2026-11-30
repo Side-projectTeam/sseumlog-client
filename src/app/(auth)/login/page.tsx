@@ -5,7 +5,7 @@ import { LoginForm } from "./_components/login-form";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "로그인 | 쓸로그",
+  title: "로그인 | 픽 LOG",
 };
 
 export default function LoginPage() {
@@ -14,7 +14,7 @@ export default function LoginPage() {
       <section className="relative flex flex-1 flex-col px-5 pt-[calc(env(safe-area-inset-top)+15px)] lg:justify-center lg:px-20 lg:py-16">
         {/* TODO: 로고 이미지로 교체 */}
         <span className="flex size-[23px] items-center justify-center bg-[#d9d9d9] text-[5px] font-bold text-ink lg:absolute lg:top-10 lg:left-20 lg:size-9 lg:text-[8px]">
-          쓸로그
+          픽 LOG
         </span>
         <h1 className="mt-[30px] text-[22px] leading-[1.4] font-bold text-white lg:mt-0 lg:text-5xl lg:leading-[1.3]">
           내 소비를 기록하고

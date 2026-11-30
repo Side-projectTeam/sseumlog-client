@@ -30,7 +30,7 @@ export function FeedbackSheet({ onClose }: { onClose: () => void }) {
   return (
     <BottomSheet
       title="피드백 보내기"
-      description="쓸로그를 쓰면서 불편했던 점이나 바라는 점을 알려주세요."
+      description="픽 LOG를 쓰면서 불편했던 점이나 바라는 점을 알려주세요."
       onClose={onClose}
     >
       {sendMutation.isSuccess ? (

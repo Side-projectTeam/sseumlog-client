@@ -1,6 +1,7 @@
 "use client";
 
 import { BottomSheet } from "@/components/ui/bottom-sheet";
+import { toast } from "@/components/ui/toast";
 import { CATEGORIES } from "@/features/home/categories";
 import { emotionLabel, satisfactionLabel } from "@/features/record/options";
 import { useDeleteRecord, useRecord } from "@/features/record/queries";
@@ -53,7 +54,7 @@ function RecordDetail({
       await navigator.share({ title: "씀로그 소비 기록", text }).catch(() => {});
     } else {
       await navigator.clipboard.writeText(text);
-      alert("소비 기록을 복사했어요.");
+      toast("소비 기록을 복사했어요.");
     }
   };
 

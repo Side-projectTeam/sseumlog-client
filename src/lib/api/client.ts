@@ -90,10 +90,28 @@ apiClient.interceptors.response.use(undefined, async (error) => {
   return apiClient(config);
 });
 
+const OFFLINE_MESSAGE = "인터넷 연결을 확인하고 다시 시도해 주세요.";
+
+/**
+ * 사용자에게 보여줄 에러 문구. 에러 코드·영문 기술 메시지는 그대로 보여주지 않는다.
+ * - 연결 끊김·시간 초과: 연결 확인 안내
+ * - 서버 오류(5xx): fallback ("잠시 후 다시 시도해 주세요.")
+ * - 그 외(4xx): 서버가 보낸 한국어 안내 문구가 있으면 그것, 없으면 fallback
+ */
 export function getApiErrorMessage(error: unknown, fallback = "잠시 후 다시 시도해 주세요.") {
   if (isAxiosError<ApiResponse<unknown>>(error)) {
-    return error.response?.data?.message ?? fallback;
+    if (!error.response) {
+      return typeof navigator !== "undefined" && !navigator.onLine ? OFFLINE_MESSAGE : fallback;
+    }
+    if (error.response.status >= 500) return fallback;
+    const message = error.response.data?.message;
+    return isFriendlyMessage(message) ? message : fallback;
   }
-  if (error instanceof Error) return error.message;
+  if (error instanceof Error && isFriendlyMessage(error.message)) return error.message;
   return fallback;
+}
+
+// 한글이 들어 있고 짧은 문장만 사용자용 안내로 본다. (예: "INVALID_TOKEN", "Request failed..." 제외)
+function isFriendlyMessage(message: unknown): message is string {
+  return typeof message === "string" && /[가-힣]/.test(message) && message.length <= 80;
 }

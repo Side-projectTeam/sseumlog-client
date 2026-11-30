@@ -4,6 +4,7 @@ import { Providers } from "@/components/providers";
 import { InstallPrompt } from "@/components/pwa/install-prompt";
 import { OfflineBanner } from "@/components/pwa/offline-banner";
 import { ServiceWorkerRegister } from "@/components/pwa/service-worker-register";
+import { Toaster } from "@/components/ui/toast";
 
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
@@ -46,6 +47,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </Providers>
         <ServiceWorkerRegister />
         <InstallPrompt />
+        <Toaster />
       </body>
     </html>
   );

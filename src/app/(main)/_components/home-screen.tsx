@@ -29,7 +29,9 @@ export function HomeScreen() {
   });
 
   return (
-    <main className="flex flex-1 flex-col bg-room">
+    // 브라우저 주소창·툴바가 있는 웹에서도 한 화면에 들어오도록 하단 탭(60px)을 뺀 화면 높이에 맞춘다.
+    // 그보다 작은 화면에서는 선반이 겹치지 않게 최소 높이를 두고 스크롤한다.
+    <main className="flex h-[calc(100dvh-60px-env(safe-area-inset-bottom))] min-h-[calc(620px+env(safe-area-inset-top))] flex-col bg-room">
       <section className="bg-primary px-5 pt-[env(safe-area-inset-top)] pb-[79px] text-white">
         <header className="flex h-12 items-center justify-between">
           <div className="flex items-center gap-2.5">

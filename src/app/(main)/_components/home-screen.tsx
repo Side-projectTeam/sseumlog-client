@@ -85,7 +85,7 @@ export function HomeScreen() {
 
       <CategoryShelves
         categories={data?.categories ?? []}
-        onSelectCategory={(category) => setSheets([{ type: "list", category }])}
+        onOpenRecords={() => setSheets([{ type: "list" }])}
         onAdd={() => setSheets([{ type: "decorate" }])}
       />
 

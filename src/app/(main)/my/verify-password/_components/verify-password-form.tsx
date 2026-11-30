@@ -58,7 +58,7 @@ export function VerifyPasswordForm() {
     <main className="flex flex-1 flex-col bg-field">
       <MyHeader backHref="/my" />
 
-      <div className="flex flex-col px-4 pt-6">
+      <div className="flex flex-col px-4 pt-6 lg:mx-auto lg:w-full lg:max-w-[480px] lg:pt-10">
         <h1 className="text-center text-lg font-semibold">
           {profile && !profile.emailLinked ? "본인 확인" : "비밀번호 확인"}
         </h1>

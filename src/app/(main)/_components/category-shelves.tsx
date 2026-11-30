@@ -38,7 +38,8 @@ export function CategoryShelves({ categories, onOpenRecords, onAdd }: Props) {
   return (
     <section aria-label="소비 카테고리" className="relative flex min-h-0 flex-1 flex-col">
       {/* 시안 간격은 30px. 화면이 낮으면 12px까지 줄인다. */}
-      <div className="flex flex-col gap-[clamp(12px,3.5dvh,30px)] px-5 pt-[clamp(12px,3.5dvh,30px)]">
+      {/* 넓은 화면(lg)에서는 시안 폭(모바일 한 열)으로 가운데에 둔다. */}
+      <div className="flex flex-col gap-[clamp(12px,3.5dvh,30px)] px-5 pt-[clamp(12px,3.5dvh,30px)] lg:mx-auto lg:w-full lg:max-w-[440px] lg:pt-[clamp(30px,8dvh,80px)]">
         {shelves.map((slots, i) => (
           <Shelf
             key={i}
@@ -149,7 +150,7 @@ function Floor() {
         height={249}
         alt=""
         priority
-        className="absolute bottom-[18px] left-[25px] z-[1] w-[157px]"
+        className="absolute bottom-[18px] left-[25px] z-[1] w-[157px] lg:left-[calc(50%-195px)]"
       />
       <div className="h-5 bg-shelf" />
       <div className="h-[54px] border-t border-[#d3d8f8] bg-floor" />

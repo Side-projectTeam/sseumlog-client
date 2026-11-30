@@ -33,7 +33,7 @@ export function BudgetScreen() {
         <h1 className="ml-1 text-lg font-bold">예산 설정</h1>
       </header>
 
-      <div className="flex flex-1 flex-col px-4 pt-5">
+      <div className="flex flex-1 flex-col px-4 pt-5 lg:mx-auto lg:w-full lg:max-w-[640px] lg:pt-10 lg:pb-12">
         <h2 className="text-lg font-bold">
           <span className="text-primary">{month ? `${month.month}월` : ""}</span> 예산 설정
         </h2>

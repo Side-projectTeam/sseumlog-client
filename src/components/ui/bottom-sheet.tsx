@@ -41,13 +41,13 @@ export function BottomSheet({
   }, [onClose]);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center">
+    <div className="fixed inset-0 z-50 flex items-end justify-center lg:items-center lg:p-6">
       <div aria-hidden className="absolute inset-0 bg-black/40" onClick={onClose} />
       <section
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className="relative flex max-h-[92dvh] w-full max-w-[500px] flex-col overflow-hidden rounded-t-[20px] bg-white"
+        className="relative flex max-h-[92dvh] w-full max-w-[500px] flex-col overflow-hidden rounded-t-[20px] bg-white lg:max-h-[85dvh] lg:rounded-[20px]"
       >
         <header
           className={cn(

@@ -36,13 +36,16 @@ export function SpendingScreen() {
     <main className="flex flex-1 flex-col bg-white">
       <header className="relative z-[1] flex h-[50px] items-center bg-white px-5 pt-[env(safe-area-inset-top)] shadow-[0_2px_4px_rgba(0,0,0,0.06)]">
         {/* TODO: 로고 이미지로 교체 */}
-        <span className="flex size-[22px] items-center justify-center bg-[#d9d9d9] text-[5px] font-bold">
+        <span className="flex size-[22px] items-center justify-center bg-[#d9d9d9] text-[5px] font-bold lg:hidden">
           쓸로그
         </span>
-        <h1 className="sr-only">소비</h1>
+        {/* 넓은 화면(lg)에서는 로고가 왼쪽 메뉴에 있어서 제목을 보여준다. */}
+        <h1 className="sr-only lg:not-sr-only lg:mx-auto lg:w-full lg:max-w-[960px] lg:text-lg lg:font-bold">
+          소비
+        </h1>
       </header>
 
-      <section className="px-5 pt-2">
+      <section className="px-5 pt-2 lg:mx-auto lg:w-full lg:max-w-[960px] lg:pt-6">
         <div className="flex justify-end">
           <Link
             href="/spending/report"
@@ -108,9 +111,9 @@ export function SpendingScreen() {
         </p>
       </section>
 
-      <div aria-hidden className="mt-6 h-2 bg-field" />
+      <div aria-hidden className="mt-6 h-2 bg-field lg:hidden" />
 
-      <section className="flex flex-1 flex-col px-5 pt-4 pb-6">
+      <section className="flex flex-1 flex-col px-5 pt-4 pb-6 lg:mx-auto lg:w-full lg:max-w-[960px] lg:pt-10">
         <div className="flex items-center justify-between">
           <h2 className="text-base font-medium">소비 기록</h2>
           <button
@@ -123,7 +126,7 @@ export function SpendingScreen() {
         </div>
 
         {!records ? (
-          <ul aria-hidden className="mt-4 grid grid-cols-3 gap-2">
+          <ul aria-hidden className="mt-4 grid grid-cols-3 gap-2 lg:grid-cols-5 lg:gap-4">
             {Array.from({ length: 3 }, (_, i) => (
               <li key={i} className="aspect-[3/4] animate-pulse rounded-lg bg-field" />
             ))}
@@ -144,7 +147,7 @@ export function SpendingScreen() {
             </button>
           </div>
         ) : (
-          <ul className="mt-4 grid grid-cols-3 gap-2">
+          <ul className="mt-4 grid grid-cols-3 gap-2 lg:grid-cols-5 lg:gap-4">
             {sortRecords(records, sort).map((record) => (
               <li key={record.id}>
                 <RecordCard

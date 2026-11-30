@@ -32,8 +32,8 @@ export function ReportScreen() {
 
   return (
     <main className="flex flex-1 flex-col bg-field">
-      <header className="bg-primary px-5 pt-[env(safe-area-inset-top)] pb-[60px] text-white">
-        <div className="flex h-12 items-center">
+      <header className="bg-primary px-5 pt-[env(safe-area-inset-top)] pb-[60px] text-white lg:pt-4">
+        <div className="flex h-12 items-center lg:mx-auto lg:w-full lg:max-w-[720px]">
           <Link href="/spending" aria-label="뒤로 가기" className="-ml-1 p-1">
             <svg viewBox="0 0 24 24" fill="none" aria-hidden className="size-6">
               <path d="m15 5-7 7 7 7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
@@ -66,7 +66,7 @@ export function ReportScreen() {
         </nav>
       </header>
 
-      <div className="-mt-11 flex flex-col gap-3 px-4 pb-6">
+      <div className="-mt-11 flex flex-col gap-3 px-4 pb-6 lg:mx-auto lg:w-full lg:max-w-[720px] lg:gap-4 lg:pb-12">
         {report && selected && lastMonth ? (
           <>
             <EmotionSummary

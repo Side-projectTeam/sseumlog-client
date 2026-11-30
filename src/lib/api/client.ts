@@ -28,7 +28,7 @@ apiClient.interceptors.request.use((config) => {
   return config;
 });
 
-// 동시에 여러 요청이 401을 받아도 refresh는 한 번만 보낸다.
+// 동시에 여러 요청이 401(·403)을 받아도 refresh는 한 번만 보낸다.
 let refreshing: Promise<string | null> | null = null;
 
 function refreshAccessToken() {
@@ -61,9 +61,12 @@ function logoutAndRedirect() {
 apiClient.interceptors.response.use(undefined, async (error) => {
   // 토큰을 보냈는데 401이면 access 토큰이 만료된 것으로 보고 refresh 후 한 번 다시 보낸다.
   // (로그인 실패도 401이라 토큰을 보낸 요청만 처리한다)
+  // TODO: 임시로 403도 같이 처리한다. 지금 서버가 토큰 만료·누락에도 401 대신 403을 준다.
+  //       서버가 401로 바뀌면 403 처리는 지운다.
+  const status = isAxiosError(error) ? error.response?.status : undefined;
   if (
     !isAxiosError(error) ||
-    error.response?.status !== 401 ||
+    (status !== 401 && status !== 403) ||
     !error.config?.headers.Authorization ||
     typeof window === "undefined"
   ) {
@@ -72,7 +75,8 @@ apiClient.interceptors.response.use(undefined, async (error) => {
 
   const config = error.config as InternalAxiosRequestConfig & { _retried?: boolean };
   if (config._retried) {
-    logoutAndRedirect();
+    // 새 토큰으로도 403이면 진짜 권한 문제라 로그아웃하지 않고 에러만 넘긴다.
+    if (status === 401) logoutAndRedirect();
     return Promise.reject(error);
   }
 

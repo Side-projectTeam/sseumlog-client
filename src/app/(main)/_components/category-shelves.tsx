@@ -14,7 +14,10 @@ const ADD_SLOT_PREVIEWS = [
   "/images/categories/cafe.png",
 ];
 
-type Slot = { type: "category"; id: CategoryId } | { type: "empty"; preview: string };
+type Slot =
+  | { type: "category"; id: CategoryId }
+  // order: 빈칸 순서. 칸마다 흐르는 타이밍을 어긋나게 해서 물결처럼 보이게 한다.
+  | { type: "empty"; preview: string; order: number };
 
 type Props = {
   categories: CategoryId[];
@@ -31,7 +34,11 @@ export function CategoryShelves({ categories, onOpenRecords, onAdd }: Props) {
       const id = categories[index++];
       return id
         ? { type: "category", id }
-        : { type: "empty", preview: ADD_SLOT_PREVIEWS[emptyIndex++ % ADD_SLOT_PREVIEWS.length] };
+        : {
+            type: "empty",
+            preview: ADD_SLOT_PREVIEWS[emptyIndex % ADD_SLOT_PREVIEWS.length],
+            order: emptyIndex++,
+          };
     }),
   );
 
@@ -81,7 +88,7 @@ function Shelf({
             {slot.type === "category" ? (
               <CategoryItem id={slot.id} onClick={onOpenRecords} />
             ) : (
-              <AddSlot preview={slot.preview} onClick={onAdd} />
+              <AddSlot preview={slot.preview} order={slot.order} onClick={onAdd} />
             )}
           </li>
         ))}
@@ -118,7 +125,15 @@ function CategoryItem({ id, onClick }: { id: CategoryId; onClick: () => void }) 
 }
 
 // Figma: 64×64, 배경 #FFFFFF 10%, + 선 3px Brand/Purple/Primary
-function AddSlot({ preview, onClick }: { preview: string; onClick: () => void }) {
+function AddSlot({
+  preview,
+  order,
+  onClick,
+}: {
+  preview: string;
+  order: number;
+  onClick: () => void;
+}) {
   return (
     <button
       type="button"
@@ -131,9 +146,17 @@ function AddSlot({ preview, onClick }: { preview: string; onClick: () => void })
         width={106}
         height={92}
         alt=""
-        className="absolute inset-0 size-full scale-125 object-cover opacity-80 blur-[7px]"
+        // 흐린 그림이 천천히 일렁이며 흐른다. 칸마다 시작 지점을 달리해 같이 움직이지 않게 한다.
+        className="absolute inset-0 size-full scale-125 object-cover opacity-80 blur-[7px] motion-safe:animate-drift"
+        style={{ animationDelay: `${-order * 2.7}s` }}
       />
       <span aria-hidden className="absolute inset-0 bg-white/10" />
+      {/* 빛이 왼쪽 칸부터 차례로 쓸고 지나간다 */}
+      <span
+        aria-hidden
+        className="absolute inset-0 bg-[linear-gradient(110deg,transparent_25%,rgba(255,255,255,0.55)_50%,transparent_75%)] motion-safe:animate-sheen motion-reduce:hidden"
+        style={{ animationDelay: `${1.2 + order * 0.18}s` }}
+      />
       <svg viewBox="0 0 20 20" fill="none" aria-hidden className="relative size-5">
         <path
           d="M10 1.5v17M1.5 10h17"

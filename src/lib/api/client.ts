@@ -1,7 +1,6 @@
 import axios, { isAxiosError, type InternalAxiosRequestConfig } from "axios";
 
 import { useAuthStore } from "@/features/auth/store";
-import { DISABLE_AUTH_REDIRECT } from "@/lib/dev-flags";
 
 export type ApiResponse<T> = {
   success: boolean;
@@ -54,7 +53,6 @@ function refreshAccessToken() {
 
 function logoutAndRedirect() {
   useAuthStore.getState().clearSession();
-  if (DISABLE_AUTH_REDIRECT) return;
   if (typeof window !== "undefined") window.location.replace("/login");
 }
 

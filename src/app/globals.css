@@ -29,8 +29,8 @@
   /* 끝나면 transform을 남기지 않는다 (남으면 안의 fixed 시트 위치 기준이 화면 대신 main이 된다) */
   --animate-page-in: page-in 0.5s var(--ease-soft) backwards;
   --animate-float: float 3.2s ease-in-out infinite;
-  --animate-drift: drift 9s ease-in-out infinite;
-  --animate-sheen: sheen 4.8s var(--ease-soft) infinite backwards;
+  --animate-drift: drift 16s ease-in-out infinite;
+  --animate-sheen: sheen 9s ease-in-out infinite backwards;
 
   @keyframes fade-in {
     from {
@@ -84,10 +84,10 @@
       transform: translate(0, 0) rotate(0deg);
     }
     33% {
-      transform: translate(9%, -7%) rotate(18deg) scale(1.12);
+      transform: translate(3%, -3%) rotate(5deg) scale(1.04);
     }
     66% {
-      transform: translate(-8%, 7%) rotate(-14deg) scale(1.06);
+      transform: translate(-3%, 3%) rotate(-4deg) scale(1.02);
     }
   }
   /* 빛 한 줄기가 지나간 뒤 잠시 쉰다 */
@@ -95,7 +95,7 @@
     0% {
       transform: translateX(-100%);
     }
-    32%,
+    22%,
     100% {
       transform: translateX(100%);
     }

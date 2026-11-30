@@ -148,14 +148,14 @@ function AddSlot({
         alt=""
         // 흐린 그림이 천천히 일렁이며 흐른다. 칸마다 시작 지점을 달리해 같이 움직이지 않게 한다.
         className="absolute inset-0 size-full scale-125 object-cover opacity-80 blur-[7px] motion-safe:animate-drift"
-        style={{ animationDelay: `${-order * 2.7}s` }}
+        style={{ animationDelay: `${-order * 5}s` }}
       />
       <span aria-hidden className="absolute inset-0 bg-white/10" />
       {/* 빛이 왼쪽 칸부터 차례로 쓸고 지나간다 */}
       <span
         aria-hidden
-        className="absolute inset-0 bg-[linear-gradient(110deg,transparent_25%,rgba(255,255,255,0.55)_50%,transparent_75%)] motion-safe:animate-sheen motion-reduce:hidden"
-        style={{ animationDelay: `${1.2 + order * 0.18}s` }}
+        className="absolute inset-0 bg-[linear-gradient(110deg,transparent_25%,rgba(255,255,255,0.22)_50%,transparent_75%)] motion-safe:animate-sheen motion-reduce:hidden"
+        style={{ animationDelay: `${2 + order * 0.25}s` }}
       />
       <svg viewBox="0 0 20 20" fill="none" aria-hidden className="relative size-5">
         <path

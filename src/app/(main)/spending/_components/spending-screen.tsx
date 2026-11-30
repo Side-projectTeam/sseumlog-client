@@ -148,8 +148,12 @@ export function SpendingScreen() {
           </div>
         ) : (
           <ul className="mt-4 grid grid-cols-3 gap-2 lg:grid-cols-5 lg:gap-4">
-            {sortRecords(records, sort).map((record) => (
-              <li key={record.id}>
+            {sortRecords(records, sort).map((record, i) => (
+              <li
+                key={record.id}
+                className="motion-safe:animate-rise-in"
+                style={{ animationDelay: `${Math.min(i, 14) * 40}ms` }}
+              >
                 <RecordCard
                   record={record}
                   showLike

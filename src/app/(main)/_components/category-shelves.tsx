@@ -44,6 +44,7 @@ export function CategoryShelves({ categories, onOpenRecords, onAdd }: Props) {
           <Shelf
             key={i}
             slots={slots}
+            firstIndex={SHELF_SLOTS.slice(0, i).reduce((a, b) => a + b, 0)}
             align={i === 0 ? "start" : "end"}
             onOpenRecords={onOpenRecords}
             onAdd={onAdd}
@@ -60,17 +61,22 @@ export function CategoryShelves({ categories, onOpenRecords, onAdd }: Props) {
 
 function Shelf({
   slots,
+  firstIndex,
   align,
   onOpenRecords,
   onAdd,
-}: { slots: Slot[]; align: "start" | "end" } & Pick<Props, "onOpenRecords" | "onAdd">) {
+}: { slots: Slot[]; firstIndex: number; align: "start" | "end" } & Pick<
+  Props,
+  "onOpenRecords" | "onAdd"
+>) {
   return (
     <div className={cn("flex flex-col", align === "end" && "items-end")}>
       <ul className="relative z-[1] flex">
         {slots.map((slot, i) => (
           <li
             key={slot.type === "category" ? slot.id : `empty-${i}`}
-            className="flex h-[70px] w-[77px] items-end justify-center"
+            className="flex h-[70px] w-[77px] items-end justify-center motion-safe:animate-rise-in"
+            style={{ animationDelay: `${120 + (firstIndex + i) * 55}ms` }}
           >
             {slot.type === "category" ? (
               <CategoryItem id={slot.id} onClick={onOpenRecords} />
@@ -150,7 +156,7 @@ function Floor() {
         height={249}
         alt=""
         priority
-        className="absolute bottom-[18px] left-[25px] z-[1] w-[157px] lg:left-[calc(50%-195px)]"
+        className="absolute bottom-[18px] left-[25px] z-[1] w-[157px] motion-safe:animate-float lg:left-[calc(50%-195px)]"
       />
       <div className="h-5 bg-shelf" />
       <div className="h-[54px] border-t border-[#d3d8f8] bg-floor" />

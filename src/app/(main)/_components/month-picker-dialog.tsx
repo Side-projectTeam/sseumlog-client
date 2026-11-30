@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 
+import { useAnimatedClose } from "@/hooks/use-animated-close";
 import { toYearMonth } from "@/hooks/use-current-month";
 import { cn } from "@/lib/cn";
 
@@ -20,8 +21,9 @@ const VISIBLE_COUNT = 5;
 const RANGE = 24;
 
 /** 위아래로 굴려서 연·월을 고르는 창 (가운데 줄이 선택된 달) */
-export function MonthPickerDialog({ value, max, onApply, onClose }: Props) {
+export function MonthPickerDialog({ value, max, onApply, onClose: close }: Props) {
   const titleId = useId();
+  const [closing, onClose] = useAnimatedClose(close, 220);
   const listRef = useRef<HTMLUListElement>(null);
   const months = Array.from({ length: RANGE }, (_, i) => max - RANGE + 1 + i);
   const [selected, setSelected] = useState(() => Math.min(max, Math.max(months[0], value)));
@@ -53,14 +55,20 @@ export function MonthPickerDialog({ value, max, onApply, onClose }: Props) {
     <div className="fixed inset-0 z-50 flex items-center justify-center px-10">
       <div
         aria-hidden
-        className="absolute inset-0 bg-black/40 motion-safe:animate-fade-in"
+        className={cn(
+          "absolute inset-0 bg-black/40",
+          closing ? "animate-fade-out" : "motion-safe:animate-fade-in",
+        )}
         onClick={onClose}
       />
       <section
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className="relative w-full max-w-[280px] rounded-xl bg-white px-4 pt-4 pb-4 motion-safe:animate-pop-in"
+        className={cn(
+          "relative w-full max-w-[280px] rounded-xl bg-white px-4 pt-4 pb-4",
+          closing ? "animate-pop-out" : "motion-safe:animate-pop-in",
+        )}
       >
         <header className="relative text-center">
           <h2 id={titleId} className="text-[13px] font-medium">

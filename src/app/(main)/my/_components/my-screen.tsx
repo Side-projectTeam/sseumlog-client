@@ -15,9 +15,8 @@ export function MyScreen() {
   const [feedbackOpen, setFeedbackOpen] = useState(false);
   const logout = useLogout();
 
-  // TODO: 개인정보 처리 방침 페이지가 정해지면 연결
   const menus: { label: string; href?: string; onClick?: () => void }[] = [
-    { label: "개인정보 처리 방침" },
+    { label: "개인정보 처리 방침", href: "/my/policy" },
     { label: "피드백 보내기", onClick: () => setFeedbackOpen(true) },
     { label: "회원탈퇴", href: "/my/withdraw" },
   ];

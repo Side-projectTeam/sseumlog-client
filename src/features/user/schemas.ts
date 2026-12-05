@@ -6,20 +6,27 @@ export const verifyPasswordSchema = z.object({
   password: z.string().min(1, "비밀번호를 입력해 주세요."),
 });
 
+// 화면에는 "이름"으로 보여주지만 서버에서 바꿀 수 있는 값은 nickname이다.
 export const profileFormSchema = z.object({
   nickname: z
     .string()
     .trim()
-    .min(1, "닉네임을 입력해 주세요.")
-    .max(30, "닉네임은 30자까지 쓸 수 있어요."),
+    .min(1, "이름을 입력해 주세요.")
+    .max(30, "이름은 30자까지 쓸 수 있어요."),
   phoneNumber: phoneNumberSchema,
 });
 
 /** 카카오로 가입한 계정에 이메일 로그인을 추가할 때 */
-export const emailLinkFormSchema = z.object({
-  email: z.string().min(1, "이메일을 입력해 주세요.").pipe(emailSchema),
-  password: passwordSchema,
-});
+export const emailLinkFormSchema = z
+  .object({
+    email: z.string().min(1, "이메일을 입력해 주세요.").pipe(emailSchema),
+    password: passwordSchema,
+    passwordConfirm: z.string().min(1, "비밀번호를 한 번 더 입력해 주세요."),
+  })
+  .refine((v) => v.password === v.passwordConfirm, {
+    path: ["passwordConfirm"],
+    message: "비밀번호가 일치하지 않아요.",
+  });
 
 export const feedbackSchema = z.object({
   content: z

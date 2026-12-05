@@ -38,7 +38,7 @@ export function PolicyScreen() {
         </div>
 
         <article role="tabpanel" className="rounded-xl bg-white px-4 py-5">
-          <h2 className="mb-4 text-base font-bold">씀로그 {document.title}</h2>
+          <h2 className="mb-4 text-base font-bold">씀 LOG {document.title}</h2>
           <TermsBody document={document} />
         </article>
       </div>

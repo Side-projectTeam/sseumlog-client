@@ -25,7 +25,7 @@ export const TERMS_OF_SERVICE: TermsDocument = {
       blocks: [
         {
           type: "p",
-          text: '본 약관은 씀로그 운영진이 제공하는 씀로그(이하 "서비스")의 이용 조건 및 절차, 운영자와 회원 간의 권리·의무와 책임사항을 규정하는 것을 목적으로 합니다.',
+          text: '본 약관은 씀 LOG 운영진이 제공하는 씀 LOG(이하 "서비스")의 이용 조건 및 절차, 운영자와 회원 간의 권리·의무와 책임사항을 규정하는 것을 목적으로 합니다.',
         },
       ],
     },
@@ -179,7 +179,7 @@ export const PRIVACY_POLICY: TermsDocument = {
         { type: "p", text: "시행일자: [YYYY.MM.DD]" },
         {
           type: "p",
-          text: '운영 주체명은 씀로그(이하 "서비스") 이용자의 개인정보를 중요하게 생각하며, 「개인정보 보호법」 등 관계 법령을 준수합니다.',
+          text: '운영 주체명은 씀 LOG(이하 "서비스") 이용자의 개인정보를 중요하게 생각하며, 「개인정보 보호법」 등 관계 법령을 준수합니다.',
         },
         {
           type: "p",
@@ -451,7 +451,7 @@ export const PRIVACY_POLICY: TermsDocument = {
           type: "table",
           head: ["항목", "내용"],
           rows: [
-            ["개인정보처리자", "씀로그 운영자"],
+            ["개인정보처리자", "씀 LOG 운영자"],
             ["이메일", "seeumlog@gmail.com"],
             ["개인정보 열람청구 접수처", "[접수 경로]"],
           ],

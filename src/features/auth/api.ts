@@ -24,7 +24,7 @@ export async function verifyEmailCode(body: {
   return data;
 }
 
-export async function signup(body: SignupForm) {
+export async function signup({ passwordConfirm: _, ...body }: SignupForm) {
   const { data } = await apiClient.post<ApiResponse<SignupResponse>>("/api/users/signup", body);
   return data;
 }

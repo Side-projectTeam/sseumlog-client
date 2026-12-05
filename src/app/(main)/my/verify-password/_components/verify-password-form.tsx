@@ -60,7 +60,7 @@ export function VerifyPasswordForm() {
 
       <div className="flex flex-col px-4 pt-6 lg:mx-auto lg:w-full lg:max-w-[480px] lg:pt-10">
         <h1 className="text-center text-lg font-semibold">
-          {profile && !profile.emailLinked ? "본인 확인" : "비밀번호 확인"}
+          {profile && !profile.emailLinked ? "카카오 재인증" : "비밀번호 확인"}
         </h1>
 
         {!profile ? (
@@ -100,7 +100,7 @@ export function VerifyPasswordForm() {
             <p className="mt-8 text-center text-[13px] leading-5 text-[#555]">
               안전한 개인정보 변경을 위해
               <br />
-              카카오 계정으로 한 번 더 인증해 주세요.
+              계정 정보를 확인해 주세요.
             </p>
             {kakaoMutation.isError && (
               <p role="alert" className="mt-4 text-center text-sm text-danger">
@@ -111,9 +111,9 @@ export function VerifyPasswordForm() {
               type="button"
               onClick={() => kakaoMutation.mutate()}
               disabled={kakaoMutation.isPending || kakaoMutation.isSuccess}
-              className="mt-10 h-[50px] rounded-lg bg-kakao text-[15px] font-semibold text-ink transition-opacity disabled:opacity-60"
+              className="mt-10 h-[50px] rounded-lg bg-primary text-[15px] font-semibold text-white transition-opacity disabled:opacity-60"
             >
-              카카오로 인증하기
+              카카오 인증
             </button>
           </>
         )}

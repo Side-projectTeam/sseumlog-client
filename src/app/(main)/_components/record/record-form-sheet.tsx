@@ -41,6 +41,7 @@ export function CreateRecordSheet({ category, onDone, onClose }: CreateProps) {
           category,
           memo: "",
           place: "",
+          unplanned: false,
         }}
         pending={createMutation.isPending}
         error={createMutation.isError ? getApiErrorMessage(createMutation.error) : undefined}
@@ -177,6 +178,34 @@ function RecordForm({ defaultValues, pending, error, onSubmit }: FormProps) {
             <path d="m5 9 7 7 7-7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
           </svg>
         </div>
+      </Row>
+
+      <Row label="계획" as="fieldset">
+        <Controller
+          control={control}
+          name="unplanned"
+          render={({ field }) => (
+            <div className="flex gap-1.5">
+              {[
+                { value: false, label: "계획한 소비" },
+                { value: true, label: "계획 외 소비" },
+              ].map(({ value, label }) => (
+                <label key={label} className="cursor-pointer">
+                  <input
+                    type="radio"
+                    name={field.name}
+                    checked={field.value === value}
+                    onChange={() => field.onChange(value)}
+                    className="peer sr-only"
+                  />
+                  <span className="flex h-8 items-center rounded-full bg-[#e9ebfd] px-3 text-xs transition-colors peer-checked:bg-primary peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-primary/40">
+                    {label}
+                  </span>
+                </label>
+              ))}
+            </div>
+          )}
+        />
       </Row>
 
       <Row label="만족도" as="fieldset" error={errors.satisfaction?.message}>

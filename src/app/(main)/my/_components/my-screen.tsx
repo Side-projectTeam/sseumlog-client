@@ -9,19 +9,25 @@ import { useMyProfile } from "@/features/user/queries";
 import { FeedbackSheet } from "./feedback-sheet";
 import { MyHeader } from "./my-header";
 import { ProfileAvatar } from "./profile-avatar";
-import { WithdrawSheet } from "./withdraw-sheet";
 
 export function MyScreen() {
   const { data: profile } = useMyProfile();
   const [feedbackOpen, setFeedbackOpen] = useState(false);
-  const [withdrawOpen, setWithdrawOpen] = useState(false);
   const logout = useLogout();
 
   // TODO: 개인정보 처리 방침 페이지가 정해지면 연결
-  const menus = [
-    { label: "개인정보 처리 방침", onClick: undefined },
+  const menus: { label: string; href?: string; onClick?: () => void }[] = [
+    { label: "개인정보 처리 방침" },
     { label: "피드백 보내기", onClick: () => setFeedbackOpen(true) },
+    { label: "회원탈퇴", href: "/my/withdraw" },
   ];
+  const menuClass =
+    "flex h-[52px] w-full items-center justify-between rounded-lg bg-white px-4 text-left text-sm";
+  const chevron = (
+    <span aria-hidden className="text-muted">
+      &gt;
+    </span>
+  );
 
   return (
     <main className="flex flex-1 flex-col bg-field motion-safe:animate-page-in">
@@ -52,45 +58,32 @@ export function MyScreen() {
         </section>
 
         <ul className="flex flex-col gap-3">
-          {menus.map(({ label, onClick }) => (
+          {menus.map(({ label, href, onClick }) => (
             <li key={label}>
-              <button
-                type="button"
-                onClick={onClick}
-                className="flex h-[52px] w-full items-center justify-between rounded-lg bg-white px-4 text-left text-sm"
-              >
-                {label}
-                <span aria-hidden className="text-muted">
-                  &gt;
-                </span>
-              </button>
+              {href ? (
+                <Link href={href} className={menuClass}>
+                  {label}
+                  {chevron}
+                </Link>
+              ) : (
+                <button type="button" onClick={onClick} className={menuClass}>
+                  {label}
+                  {chevron}
+                </button>
+              )}
             </li>
           ))}
         </ul>
 
-        {/* TODO: 시안에 없는 메뉴. 시안이 나오면 위치·모양 맞추기 */}
-        <div className="mt-3 flex items-center justify-center text-xs text-muted">
+        {/* TODO: 로그아웃은 시안에 없다. 시안이 나오면 위치·모양 맞추기 */}
+        <div className="mt-3 flex justify-center text-xs text-muted">
           <button type="button" onClick={() => logout()} className="px-3 py-2">
             로그아웃
-          </button>
-          <span aria-hidden className="text-[#d9d9d9]">
-            |
-          </span>
-          <button
-            type="button"
-            onClick={() => setWithdrawOpen(true)}
-            disabled={!profile}
-            className="px-3 py-2"
-          >
-            회원 탈퇴
           </button>
         </div>
       </div>
 
       {feedbackOpen && <FeedbackSheet onClose={() => setFeedbackOpen(false)} />}
-      {withdrawOpen && profile && (
-        <WithdrawSheet profile={profile} onClose={() => setWithdrawOpen(false)} />
-      )}
     </main>
   );
 }

@@ -6,7 +6,8 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { useForm } from "react-hook-form";
 
-import { linkEmail, startKakaoLink, updateMyProfile } from "@/features/user/api";
+import { ChevronRightIcon } from "@/components/icons/chevron-icons";
+import { startKakaoLink, updateMyProfile } from "@/features/user/api";
 import { useMyProfile, useSetMyProfile, useUploadProfileImage } from "@/features/user/queries";
 import { profileFormSchema, type ProfileForm } from "@/features/user/schemas";
 import { useReauthStore } from "@/features/user/store";
@@ -14,7 +15,6 @@ import type { Profile } from "@/features/user/types";
 import { useHydrated } from "@/hooks/use-hydrated";
 import { getApiErrorMessage } from "@/lib/api/client";
 
-import { EmailLinkSection, useEmailLink } from "./email-link-section";
 import { MyPhoneField, MyTextField } from "../../_components/fields";
 import { MyHeader } from "../../_components/my-header";
 import { ProfileAvatar } from "../../_components/profile-avatar";
@@ -57,7 +57,6 @@ function ProfileEditForm({ profile, reauthToken }: { profile: Profile; reauthTok
   const setProfile = useSetMyProfile();
   const imageMutation = useUploadProfileImage();
   const fileRef = useRef<HTMLInputElement>(null);
-  const emailLink = useEmailLink();
 
   const {
     register,
@@ -69,17 +68,7 @@ function ProfileEditForm({ profile, reauthToken }: { profile: Profile; reauthTok
   });
 
   const saveMutation = useMutation({
-    mutationFn: async (values: ProfileForm) => {
-      // 카카오 계정에 이메일 로그인을 추가하는 경우 먼저 이메일을 연결한다.
-      const link = await emailLink.prepare();
-      if (link) {
-        await linkEmail(
-          { ...link, name: profile.name, phoneNumber: values.phoneNumber },
-          reauthToken,
-        );
-      }
-      return updateMyProfile(values, reauthToken);
-    },
+    mutationFn: (values: ProfileForm) => updateMyProfile(values, reauthToken),
     onSuccess: async (updated) => {
       await setProfile(updated);
       setReauthToken(null);
@@ -92,10 +81,7 @@ function ProfileEditForm({ profile, reauthToken }: { profile: Profile; reauthTok
     onSuccess: (url) => window.location.assign(url),
   });
 
-  const submit = handleSubmit(async (values) => {
-    if (!(await emailLink.validate())) return;
-    saveMutation.mutate(values);
-  });
+  const submit = handleSubmit((values) => saveMutation.mutate(values));
 
   return (
     <form onSubmit={submit} noValidate className="flex flex-1 flex-col">
@@ -103,17 +89,21 @@ function ProfileEditForm({ profile, reauthToken }: { profile: Profile; reauthTok
         type="button"
         onClick={() => fileRef.current?.click()}
         disabled={imageMutation.isPending}
-        className="relative mx-auto mt-8 overflow-hidden rounded-full disabled:opacity-60"
+        aria-label="프로필 사진 변경"
+        className="relative mx-auto mt-8 rounded-full disabled:opacity-60"
       >
         <ProfileAvatar imageUrl={profile.imageUrl} size={84} />
+        {imageMutation.isPending && (
+          <span className="absolute inset-0 flex items-center justify-center rounded-full bg-black/40 text-[11px] text-white">
+            올리는 중
+          </span>
+        )}
+        {/* 시안의 오른쪽 아래 + 표시 */}
         <span
-          className={
-            profile.imageUrl
-              ? "absolute inset-x-0 bottom-0 bg-black/40 py-1 text-[11px] text-white"
-              : "absolute inset-0 flex items-center justify-center text-xs text-muted"
-          }
+          aria-hidden
+          className="absolute right-0 bottom-0 flex size-6 items-center justify-center rounded-full bg-white text-base leading-none font-semibold text-muted shadow-[0_1px_3px_rgba(0,0,0,0.15)]"
         >
-          {imageMutation.isPending ? "올리는 중" : "사진 변경"}
+          +
         </span>
       </button>
       {/* 사진은 고르면 바로 올린다 (재인증 없이 바꿀 수 있는 API) */}
@@ -135,30 +125,29 @@ function ProfileEditForm({ profile, reauthToken }: { profile: Profile; reauthTok
       )}
 
       <div className="mt-8 flex flex-col gap-5">
-        <MyTextField
-          id="nickname"
-          label="닉네임"
-          autoComplete="nickname"
-          placeholder="닉네임 입력"
-          maxLength={30}
-          error={errors.nickname?.message}
-          {...register("nickname")}
-        />
-        {profile.emailLinked ? (
+        {profile.emailLinked && (
           <MyTextField
             id="email"
-            label="이메일"
+            label="이메일 (수정불가)"
             type="email"
             value={profile.email ?? ""}
             readOnly
             className="text-muted"
           />
-        ) : (
-          <EmailLinkSection link={emailLink} />
         )}
+        {/* 이름 칸이지만 서버에서 바꿀 수 있는 값은 nickname이다. (카카오 가입자는 카카오 닉네임) */}
+        <MyTextField
+          id="nickname"
+          label="이름"
+          autoComplete="name"
+          placeholder="이름 입력"
+          maxLength={30}
+          error={errors.nickname?.message}
+          {...register("nickname")}
+        />
         <MyPhoneField
           id="phoneNumber"
-          label="휴대폰 번호"
+          label="전화번호"
           error={errors.phoneNumber?.message}
           {...register("phoneNumber", {
             onChange: (e) => {
@@ -167,23 +156,24 @@ function ProfileEditForm({ profile, reauthToken }: { profile: Profile; reauthTok
           })}
         />
 
-        {profile.emailLinked && (
-          <div className="flex flex-col gap-2">
-            <button
-              type="button"
+        {/* TODO: 시안의 "비밀번호 변경" 메뉴는 로그인 상태 비밀번호 변경 API가 생기면 추가 */}
+        <div className="flex flex-col gap-2">
+          {profile.emailLinked ? (
+            <MenuRow
+              label="카카오톡 계정 연결"
               onClick={() => kakaoLinkMutation.mutate()}
               disabled={kakaoLinkMutation.isPending || kakaoLinkMutation.isSuccess}
-              className="h-[46px] rounded-lg bg-kakao text-sm font-semibold text-ink transition-opacity disabled:opacity-60"
-            >
-              카카오 계정 연결하기
-            </button>
-            {kakaoLinkMutation.isError && (
-              <p role="alert" className="text-[11px] text-danger">
-                {getApiErrorMessage(kakaoLinkMutation.error)}
-              </p>
-            )}
-          </div>
-        )}
+            />
+          ) : (
+            // 시안에 없는 메뉴. 카카오로만 가입한 계정에 이메일 로그인을 추가한다.
+            <MenuRow label="이메일 계정 연결" onClick={() => router.push("/my/email-link")} />
+          )}
+          {kakaoLinkMutation.isError && (
+            <p role="alert" className="text-[11px] text-danger">
+              {getApiErrorMessage(kakaoLinkMutation.error)}
+            </p>
+          )}
+        </div>
       </div>
 
       {saveMutation.isError && (
@@ -203,5 +193,27 @@ function ProfileEditForm({ profile, reauthToken }: { profile: Profile; reauthTok
         </button>
       </div>
     </form>
+  );
+}
+
+function MenuRow({
+  label,
+  onClick,
+  disabled,
+}: {
+  label: string;
+  onClick: () => void;
+  disabled?: boolean;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      disabled={disabled}
+      className="flex h-[46px] items-center justify-between rounded-lg bg-white px-4 text-[13px] transition-opacity disabled:opacity-60"
+    >
+      {label}
+      <ChevronRightIcon className="size-5" />
+    </button>
   );
 }

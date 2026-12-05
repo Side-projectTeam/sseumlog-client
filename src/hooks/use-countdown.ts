@@ -21,6 +21,9 @@ export function useCountdown() {
     setEndAt(current + seconds * 1000);
   }, []);
 
+  /** 시작 전 상태로 되돌린다. */
+  const reset = useCallback(() => setEndAt(null), []);
+
   const remaining = endAt === null ? 0 : Math.max(0, Math.ceil((endAt - now) / 1000));
 
   return {
@@ -28,6 +31,7 @@ export function useCountdown() {
     started: endAt !== null,
     expired: endAt !== null && remaining === 0,
     start,
+    reset,
   };
 }
 

@@ -1,4 +1,5 @@
 import { apiClient, type ApiResponse } from "@/lib/api/client";
+import { compressImage } from "@/lib/compress-image";
 
 import type { EmailLinkRequest, Profile, ProfileUpdate } from "./types";
 
@@ -67,7 +68,13 @@ export async function updateMyProfile(update: ProfileUpdate, reauthToken: string
 
 export async function uploadProfileImage(image: File) {
   const form = new FormData();
-  form.append("image", image);
+  // 서버 업로드 한도(1MB)를 넘지 않게 먼저 줄인다.
+  const compressed = await compressImage(image);
+  form.append(
+    "image",
+    compressed,
+    compressed === image ? image.name : image.name.replace(/\.\w+$/, "") + ".jpg",
+  );
   const { data } = await apiClient.put<ApiResponse<MyProfileResponse>>(
     "/api/users/me/profile-image",
     form,

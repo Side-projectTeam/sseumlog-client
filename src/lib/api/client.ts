@@ -1,7 +1,6 @@
 import axios, { isAxiosError, type InternalAxiosRequestConfig } from "axios";
 
 import { useAuthStore } from "@/features/auth/store";
-import { DISABLE_AUTH_REDIRECT } from "@/lib/dev-flags";
 
 export type ApiResponse<T> = {
   success: boolean;
@@ -54,7 +53,6 @@ function refreshAccessToken() {
 
 function logoutAndRedirect() {
   useAuthStore.getState().clearSession();
-  if (DISABLE_AUTH_REDIRECT) return;
   if (typeof window !== "undefined") window.location.replace("/login");
 }
 
@@ -109,6 +107,11 @@ export function getApiErrorMessage(error: unknown, fallback = "잠시 후 다시
   }
   if (error instanceof Error && isFriendlyMessage(error.message)) return error.message;
   return fallback;
+}
+
+/** 서버 오류 응답의 code (예: "DUPLICATE_EMAIL"). 없으면 undefined */
+export function getApiErrorCode(error: unknown) {
+  return isAxiosError<ApiResponse<unknown>>(error) ? error.response?.data?.code : undefined;
 }
 
 // 한글이 들어 있고 짧은 문장만 사용자용 안내로 본다. (예: "INVALID_TOKEN", "Request failed..." 제외)

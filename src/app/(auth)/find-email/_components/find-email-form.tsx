@@ -10,13 +10,15 @@ import {
   findEmailSchema,
   type FindEmailForm as FindEmailFormValues,
 } from "@/features/auth/schemas";
-import { getApiErrorMessage } from "@/lib/api/client";
+import { getApiErrorCode, getApiErrorMessage } from "@/lib/api/client";
 
 import { AlertDialog } from "../../_components/alert-dialog";
 import { AuthHeader } from "../../_components/auth-header";
 import { PhoneField } from "../../_components/phone-field";
 import { PrimaryButton } from "../../_components/primary-button";
 import { TextField } from "../../_components/text-field";
+
+const NOT_FOUND_MESSAGE = "가입된 계정이 없습니다.";
 
 export function FindEmailForm() {
   const router = useRouter();
@@ -83,7 +85,12 @@ export function FindEmailForm() {
 
       {findMutation.isError && (
         <AlertDialog
-          message={getApiErrorMessage(findMutation.error, "가입된 계정이 없습니다.")}
+          message={
+            // 서버 문구("존재하지 않는 회원입니다.") 대신 시안 문구를 쓴다.
+            getApiErrorCode(findMutation.error) === "USER_NOT_FOUND"
+              ? NOT_FOUND_MESSAGE
+              : getApiErrorMessage(findMutation.error, NOT_FOUND_MESSAGE)
+          }
           onClose={() => findMutation.reset()}
         />
       )}

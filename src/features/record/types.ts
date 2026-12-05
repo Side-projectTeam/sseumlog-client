@@ -16,6 +16,8 @@ export type SpendingRecord = {
   emotion: Emotion;
   memo: string;
   place: string;
+  /** 사용자가 직접 표시한 계획 외 소비 여부 */
+  unplanned: boolean;
   liked: boolean;
 };
 

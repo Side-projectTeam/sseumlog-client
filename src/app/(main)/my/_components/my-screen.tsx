@@ -9,12 +9,10 @@ import { useMyProfile } from "@/features/user/queries";
 import { FeedbackSheet } from "./feedback-sheet";
 import { MyHeader } from "./my-header";
 import { ProfileAvatar } from "./profile-avatar";
-import { WithdrawSheet } from "./withdraw-sheet";
 
 export function MyScreen() {
   const { data: profile } = useMyProfile();
   const [feedbackOpen, setFeedbackOpen] = useState(false);
-  const [withdrawOpen, setWithdrawOpen] = useState(false);
   const logout = useLogout();
 
   // TODO: 개인정보 처리 방침 페이지가 정해지면 연결
@@ -76,21 +74,13 @@ export function MyScreen() {
           <span aria-hidden className="text-[#d9d9d9]">
             |
           </span>
-          <button
-            type="button"
-            onClick={() => setWithdrawOpen(true)}
-            disabled={!profile}
-            className="px-3 py-2"
-          >
+          <Link href="/my/withdraw" className="px-3 py-2">
             회원 탈퇴
-          </button>
+          </Link>
         </div>
       </div>
 
       {feedbackOpen && <FeedbackSheet onClose={() => setFeedbackOpen(false)} />}
-      {withdrawOpen && profile && (
-        <WithdrawSheet profile={profile} onClose={() => setWithdrawOpen(false)} />
-      )}
     </main>
   );
 }

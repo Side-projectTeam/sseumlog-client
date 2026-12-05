@@ -15,8 +15,7 @@ export function SideNav() {
   return (
     <aside className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col border-r border-[#e8e9f3] bg-white px-4 py-8 lg:flex">
       <Link href="/" className="flex items-center gap-2 px-3 text-2xl font-extrabold text-primary">
-        <Image src="/images/logo.png" alt="" width={32} height={32} className="size-8" />
-        씀로그
+        <Image src="/images/logo.png" alt="" width={32} height={32} className="size-8" />씀 LOG
       </Link>
       <nav aria-label="주요 메뉴" className="mt-10">
         <ul className="flex flex-col gap-1">

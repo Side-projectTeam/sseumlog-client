@@ -5,7 +5,7 @@ import { LoginForm } from "./_components/login-form";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "로그인 | 씀로그",
+  title: "로그인 | 씀 LOG",
 };
 
 export default function LoginPage() {

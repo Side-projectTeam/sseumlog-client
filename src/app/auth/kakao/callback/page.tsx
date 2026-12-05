@@ -5,7 +5,7 @@ import { KakaoCallback } from "./_components/kakao-callback";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "카카오 로그인 | 씀로그",
+  title: "카카오 로그인 | 씀 LOG",
 };
 
 export default function KakaoCallbackPage() {

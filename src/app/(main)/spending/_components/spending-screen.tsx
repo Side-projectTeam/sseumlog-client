@@ -38,7 +38,7 @@ export function SpendingScreen() {
       <header className="relative z-[1] flex h-[50px] items-center bg-white px-5 pt-[env(safe-area-inset-top)] shadow-[0_2px_4px_rgba(0,0,0,0.06)]">
         <Image
           src="/images/logo.png"
-          alt="씀로그"
+          alt="씀 LOG"
           width={24}
           height={24}
           className="size-6 lg:hidden"

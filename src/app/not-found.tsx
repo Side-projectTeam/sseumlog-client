@@ -4,7 +4,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "페이지를 찾을 수 없어요 | 씀로그",
+  title: "페이지를 찾을 수 없어요 | 씀 LOG",
 };
 
 export default function NotFound() {

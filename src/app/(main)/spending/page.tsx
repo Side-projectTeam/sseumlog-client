@@ -3,7 +3,7 @@ import { SpendingScreen } from "./_components/spending-screen";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "소비 | 씀로그",
+  title: "소비 | 씀 LOG",
 };
 
 export default function SpendingPage() {

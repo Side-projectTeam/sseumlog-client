@@ -20,12 +20,12 @@ const pretendard = localFont({
 const GA_ID = process.env.NEXT_PUBLIC_GA_ID;
 
 export const metadata: Metadata = {
-  title: "씀로그",
-  description: "씀로그",
-  applicationName: "씀로그",
+  title: "씀 LOG",
+  description: "씀 LOG",
+  applicationName: "씀 LOG",
   appleWebApp: {
     capable: true,
-    title: "씀로그",
+    title: "씀 LOG",
     statusBarStyle: "black-translucent",
   },
   icons: {

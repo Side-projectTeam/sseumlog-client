@@ -51,7 +51,7 @@ function RecordDetail({
   const share = async () => {
     const text = `${categoryName} ${formatPrice(record.price)}${record.memo ? ` - ${record.memo}` : ""}`;
     if (navigator.share) {
-      await navigator.share({ title: "씀로그 소비 기록", text }).catch(() => {});
+      await navigator.share({ title: "씀 LOG 소비 기록", text }).catch(() => {});
     } else {
       await navigator.clipboard.writeText(text);
       toast("소비 기록을 복사했어요.");

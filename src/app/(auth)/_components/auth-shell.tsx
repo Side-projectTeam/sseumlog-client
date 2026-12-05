@@ -20,10 +20,14 @@ export function AuthShell({ className = "bg-white", children }: Props) {
         aria-hidden
         className="relative hidden flex-1 flex-col justify-center px-20 py-16 lg:flex"
       >
-        {/* TODO: 로고 이미지로 교체 */}
-        <span className="absolute top-10 left-20 flex size-9 items-center justify-center bg-[#d9d9d9] text-[8px] font-bold text-ink">
-          씀로그
-        </span>
+        {/* 보라 배경에서는 흰 바탕 로고를 쓴다. (흰 배경에서는 logo.png) */}
+        <Image
+          src="/images/logo-on-primary.png"
+          alt=""
+          width={36}
+          height={36}
+          className="absolute top-10 left-20 size-9"
+        />
         <p className="text-5xl leading-[1.3] font-bold text-white">
           내 소비를 기록하고
           <br />

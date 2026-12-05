@@ -1,6 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
+import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 
@@ -35,10 +36,13 @@ export function SpendingScreen() {
   return (
     <main className="flex flex-1 flex-col bg-white motion-safe:animate-page-in">
       <header className="relative z-[1] flex h-[50px] items-center bg-white px-5 pt-[env(safe-area-inset-top)] shadow-[0_2px_4px_rgba(0,0,0,0.06)]">
-        {/* TODO: 로고 이미지로 교체 */}
-        <span className="flex size-[22px] items-center justify-center bg-[#d9d9d9] text-[5px] font-bold lg:hidden">
-          씀로그
-        </span>
+        <Image
+          src="/images/logo.png"
+          alt="씀로그"
+          width={24}
+          height={24}
+          className="size-6 lg:hidden"
+        />
         {/* 넓은 화면(lg)에서는 로고가 왼쪽 메뉴에 있어서 제목을 보여준다. */}
         <h1 className="sr-only lg:not-sr-only lg:mx-auto lg:w-full lg:max-w-[960px] lg:text-lg lg:font-bold">
           소비

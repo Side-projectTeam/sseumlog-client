@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 
+import { ChevronRightIcon } from "@/components/icons/chevron-icons";
 import { BottomSheet } from "@/components/ui/bottom-sheet";
 import { PRIVACY_COLLECTION, TERMS_OF_SERVICE, type TermsDocument } from "@/features/auth/terms";
 import { cn } from "@/lib/cn";
@@ -31,17 +32,32 @@ export function AgreementChecks({ value, onChange, error }: Props) {
   const [opened, setOpened] = useState<(typeof items)[number]>();
 
   return (
-    <fieldset className="flex flex-col gap-3">
+    <fieldset className="flex flex-col gap-2">
       <legend className="sr-only">약관 동의</legend>
-      <Check
-        checked={all}
-        onChange={(checked) => onChange({ termsAgreed: checked, privacyCollectionAgreed: checked })}
-        className="border-b border-[#ececec] pb-3 font-semibold"
-      >
-        전체 동의
-      </Check>
+      {/* 시안에서 "전체 동의"는 체크 표시 없이 제목처럼 보인다. 누르면 전부 체크·해제된다. */}
+      <label className="mb-1 flex cursor-pointer items-center text-[15px] font-medium">
+        <input
+          type="checkbox"
+          checked={all}
+          onChange={(e) =>
+            onChange({ termsAgreed: e.target.checked, privacyCollectionAgreed: e.target.checked })
+          }
+          className="peer sr-only"
+        />
+        <span
+          className={cn(
+            "rounded peer-focus-visible:ring-2 peer-focus-visible:ring-primary",
+            all && "text-primary",
+          )}
+        >
+          전체 동의
+        </span>
+      </label>
       {items.map((item) => (
-        <div key={item.key} className="flex items-center justify-between gap-2">
+        <div
+          key={item.key}
+          className="flex h-[38px] items-center justify-between gap-2 rounded-lg bg-field pr-2 pl-3"
+        >
           <Check
             checked={value[item.key]}
             onChange={(checked) => onChange({ ...value, [item.key]: checked })}
@@ -52,9 +68,9 @@ export function AgreementChecks({ value, onChange, error }: Props) {
             type="button"
             onClick={() => setOpened(item)}
             aria-label={`${item.document.title} 보기`}
-            className="shrink-0 px-1 text-xs text-muted underline underline-offset-2"
+            className="-mr-1 shrink-0 p-1 text-muted"
           >
-            보기
+            <ChevronRightIcon className="size-5" />
           </button>
         </div>
       ))}
@@ -126,7 +142,7 @@ function Check({
   children: React.ReactNode;
 }) {
   return (
-    <label className={cn("flex cursor-pointer items-center gap-2.5 text-sm", className)}>
+    <label className={cn("flex cursor-pointer items-center gap-2 text-xs", className)}>
       <input
         type="checkbox"
         checked={checked}
@@ -136,11 +152,11 @@ function Check({
       <span
         aria-hidden
         className={cn(
-          "flex size-5 shrink-0 items-center justify-center rounded-full border transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-primary",
-          checked ? "border-primary bg-primary text-white" : "border-[#d0d0d0] text-transparent",
+          "flex size-3.5 shrink-0 items-center justify-center rounded-full border bg-white transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-primary",
+          checked ? "border-primary bg-primary text-white" : "border-[#c4c4c4] text-transparent",
         )}
       >
-        <svg viewBox="0 0 24 24" fill="none" className="size-3.5">
+        <svg viewBox="0 0 24 24" fill="none" className="size-2.5">
           <path
             d="m5 12 5 5 9-10"
             stroke="currentColor"

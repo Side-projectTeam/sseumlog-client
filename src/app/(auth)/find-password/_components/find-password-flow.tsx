@@ -3,7 +3,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 
 import { resetPassword, sendEmailCode, verifyEmailCode } from "@/features/auth/api";
@@ -13,7 +13,9 @@ import {
   type FindPasswordForm,
   type ResetPasswordForm,
 } from "@/features/auth/schemas";
+import { formatCountdown, useCountdown } from "@/hooks/use-countdown";
 import { getApiErrorMessage } from "@/lib/api/client";
+import { cn } from "@/lib/cn";
 
 import { ResultCard } from "./result-card";
 import { AlertDialog } from "../../_components/alert-dialog";
@@ -23,6 +25,8 @@ import { PrimaryButton } from "../../_components/primary-button";
 import { TextField } from "../../_components/text-field";
 
 type Step = "email" | "verify" | "reset" | "done";
+
+const CODE_TTL_SECONDS = 180;
 
 export function FindPasswordFlow() {
   const router = useRouter();
@@ -171,13 +175,29 @@ function VerifyStep({
   onVerified: (code: string) => void;
 }) {
   const [code, setCode] = useState("");
+  const countdown = useCountdown();
+  const startCountdown = countdown.start;
+
+  // 이 화면은 코드를 보낸 직후에 열린다.
+  useEffect(() => startCountdown(CODE_TTL_SECONDS), [startCountdown]);
 
   const verifyMutation = useMutation({
     mutationFn: () => verifyEmailCode({ email, purpose: "PASSWORD_RESET", code }),
     onSuccess: () => onVerified(code),
   });
 
-  const error = verifyMutation.isError ? getApiErrorMessage(verifyMutation.error) : undefined;
+  const error = countdown.expired
+    ? "제한 시간이 지나 인증코드를 재전송해주세요."
+    : verifyMutation.isError
+      ? getApiErrorMessage(verifyMutation.error)
+      : undefined;
+
+  const resend = () => {
+    setCode("");
+    verifyMutation.reset();
+    countdown.start(CODE_TTL_SECONDS);
+    onResend();
+  };
 
   return (
     <ResultCard
@@ -193,36 +213,58 @@ function VerifyStep({
       <form
         onSubmit={(e) => {
           e.preventDefault();
-          if (code) verifyMutation.mutate();
+          if (code && !countdown.expired) verifyMutation.mutate();
         }}
         noValidate
-        className="mt-[30px] flex flex-col"
+        className="mt-[30px] flex flex-col gap-2"
       >
-        {/* 시안에는 없지만 서버가 인증코드 방식이라 입력칸을 둔다 */}
-        <TextField
-          id="code"
-          aria-label="인증코드"
-          autoComplete="one-time-code"
-          placeholder="인증코드 입력"
-          value={code}
-          onChange={(e) => setCode(e.target.value.replace(/\s/g, ""))}
-          error={error}
-        />
-        <PrimaryButton type="submit" disabled={verifyMutation.isPending} className="mt-[17px]">
-          인증 확인
-        </PrimaryButton>
+        <div className="relative">
+          <input
+            aria-label="인증코드"
+            autoComplete="one-time-code"
+            placeholder="인증코드 입력"
+            value={code}
+            maxLength={6}
+            onChange={(e) => {
+              setCode(e.target.value.replace(/\s/g, ""));
+              verifyMutation.reset();
+            }}
+            aria-invalid={!!error}
+            aria-describedby={error ? "code-message" : undefined}
+            className={cn(
+              "h-[50px] w-full rounded-lg bg-field pr-16 pl-[15px] text-[15px] outline-none",
+              "ring-1 ring-primary placeholder:text-muted",
+              "aria-invalid:bg-white aria-invalid:text-danger aria-invalid:ring-danger aria-invalid:placeholder:text-danger",
+            )}
+          />
+          {!countdown.expired && (
+            <span className="absolute top-1/2 right-[15px] -translate-y-1/2 text-xs text-danger tabular-nums">
+              {formatCountdown(countdown.remaining)}
+            </span>
+          )}
+        </div>
+        {/* 시안에는 재전송이 없지만, 시간이 지나거나 틀리면 다시 받을 수 있게 둔다. */}
+        {error && (
+          <div className="flex items-start justify-between gap-2 text-xs">
+            <p id="code-message" role="alert" className="text-danger">
+              {error}
+            </p>
+            <button
+              type="button"
+              onClick={resend}
+              disabled={resending}
+              className="shrink-0 text-primary disabled:opacity-60"
+            >
+              재전송
+            </button>
+          </div>
+        )}
         <PrimaryButton
-          type="button"
-          variant="outline"
-          disabled={resending}
-          onClick={() => {
-            setCode("");
-            verifyMutation.reset();
-            onResend();
-          }}
-          className="mt-3"
+          type="submit"
+          disabled={!code || countdown.expired || verifyMutation.isPending}
+          className="mt-2"
         >
-          다시 보내기
+          인증 확인
         </PrimaryButton>
       </form>
     </ResultCard>

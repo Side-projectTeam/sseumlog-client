@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 
+import { TermsBody } from "@/components/auth/terms-body";
 import { ChevronRightIcon } from "@/components/icons/chevron-icons";
 import { BottomSheet } from "@/components/ui/bottom-sheet";
 import { PRIVACY_COLLECTION, TERMS_OF_SERVICE, type TermsDocument } from "@/features/auth/terms";
@@ -107,18 +108,7 @@ function TermsSheet({
 }) {
   return (
     <BottomSheet title={document.title} onClose={onClose}>
-      <div className="flex flex-col gap-5 text-[13px] leading-[1.7] text-ink/80">
-        {document.sections.map((section) => (
-          <section key={section.heading}>
-            <h3 className="font-semibold text-ink">{section.heading}</h3>
-            <ul className="mt-1 flex flex-col gap-1">
-              {section.body.map((line) => (
-                <li key={line}>{line}</li>
-              ))}
-            </ul>
-          </section>
-        ))}
-      </div>
+      <TermsBody document={document} />
       <button
         type="button"
         onClick={agreed ? onClose : onAgree}

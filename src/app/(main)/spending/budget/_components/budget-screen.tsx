@@ -49,12 +49,15 @@ export function BudgetScreen() {
 
 const format = (value: number) => value.toLocaleString("ko-KR");
 
+// 필수 금액이 0이면(아직 설정 안 한 달) 빈칸으로 두어, 직접 채워야 저장 버튼이 켜지게 한다.
+const formatRequired = (value: number) => (value ? format(value) : "");
+
 function toFormValues(budget: Budget): BudgetFormValues {
   return {
-    income: format(budget.income),
-    plannedExpense: format(budget.plannedExpense),
-    targetBudget: format(budget.targetBudget),
-    targetSaving: format(budget.targetSaving),
+    income: formatRequired(budget.income),
+    plannedExpense: formatRequired(budget.plannedExpense),
+    targetBudget: formatRequired(budget.targetBudget),
+    targetSaving: formatRequired(budget.targetSaving),
     resolution: budget.resolution,
     categories: Object.fromEntries(
       CATEGORY_IDS.map((id) => [id, format(budget.categories[id])]),
@@ -64,19 +67,16 @@ function toFormValues(budget: Budget): BudgetFormValues {
 
 type CategoryId = (typeof CATEGORY_IDS)[number];
 
-/** 카테고리별 예산을 금액으로 넣을지, 목표 예산 대비 퍼센트로 넣을지 */
-type InputMode = "amount" | "percent";
-
 function BudgetForm({ yearMonth, budget }: { yearMonth: string; budget: Budget }) {
   const router = useRouter();
   const saveMutation = useSaveBudget(yearMonth);
-  const [inputMode, setInputMode] = useState<InputMode>("amount");
   // 합계가 목표 예산을 넘었을 때 방금 고친 카테고리에 안내를 띄운다.
   const [lastEdited, setLastEdited] = useState<CategoryId>();
   const {
     control,
     register,
     setValue,
+    getValues,
     handleSubmit,
     formState: { errors, isValid },
   } = useForm<BudgetFormValues>({
@@ -91,6 +91,19 @@ function BudgetForm({ yearMonth, budget }: { yearMonth: string; budget: Budget }
     CATEGORY_IDS.reduce((sum, id) => sum + toAmount(categories[id]), 0) - toAmount(targetBudget);
   const overMessage =
     overAmount > 0 ? `목표 예산을 ${format(overAmount)}원 초과했어요.` : undefined;
+
+  // 카테고리 예산은 퍼센트로 정하므로, 목표 예산이 바뀌면 같은 비율로 금액을 다시 계산한다.
+  const rescaleCategories = (nextTarget: string) => {
+    const prev = toAmount(getValues("targetBudget"));
+    const next = toAmount(nextTarget);
+    if (!prev) return;
+    for (const id of CATEGORY_IDS) {
+      const amount = toAmount(getValues(`categories.${id}`));
+      setValue(`categories.${id}`, format(Math.round((amount * next) / prev)), {
+        shouldDirty: true,
+      });
+    }
+  };
 
   const submit = handleSubmit((values) =>
     saveMutation.mutate(
@@ -120,7 +133,12 @@ function BudgetForm({ yearMonth, budget }: { yearMonth: string; budget: Budget }
       <section className="flex flex-col gap-3 rounded-xl bg-white p-4">
         {amountFields.map(({ name, label }) => (
           <Row key={name} label={label} htmlFor={name} error={errors[name]?.message}>
-            <AmountInput control={control} name={name} id={name} />
+            <AmountInput
+              control={control}
+              name={name}
+              id={name}
+              onValueChange={name === "targetBudget" ? rescaleCategories : undefined}
+            />
           </Row>
         ))}
         <Row label="다짐" htmlFor="resolution" error={errors.resolution?.message}>
@@ -135,25 +153,17 @@ function BudgetForm({ yearMonth, budget }: { yearMonth: string; budget: Budget }
       </section>
 
       <section className="rounded-xl bg-white p-4">
-        <div className="flex items-start justify-between gap-2">
-          <div>
-            <h3 className="text-[13px] font-bold">카테고리별 예산</h3>
-            <p className="mt-0.5 text-[10px] text-muted">
-              ※ 카테고리별 예산은 목표 예산 내에서 설정 가능합니다.
-            </p>
-          </div>
-          <ModeToggle value={inputMode} onChange={setInputMode} />
-        </div>
+        <h3 className="text-[13px] font-bold">카테고리별 예산</h3>
+        <p className="mt-0.5 text-[10px] text-muted">
+          ※ 카테고리별 예산은 목표 예산 내에서 퍼센트로 설정하면 금액이 자동으로 계산됩니다.
+        </p>
         <ul className="mt-3 flex flex-col gap-2">
           {REPORT_CATEGORY_ORDER.map((id) => {
             const showOver = !!overMessage && lastEdited === id;
             return (
               <li key={id} className="flex flex-col gap-1">
                 <div className="flex items-center gap-1.5">
-                  <label
-                    htmlFor={`category-${id}${inputMode === "percent" ? "-percent" : ""}`}
-                    className="flex-1 text-[13px]"
-                  >
+                  <label htmlFor={`category-${id}-percent`} className="flex-1 text-[13px]">
                     {CATEGORIES[id].name}
                   </label>
                   <div className="w-[104px]">
@@ -162,18 +172,18 @@ function BudgetForm({ yearMonth, budget }: { yearMonth: string; budget: Budget }
                       name={`categories.${id}`}
                       id={`category-${id}`}
                       align="right"
-                      // 퍼센트로 입력할 때 금액은 자동으로 계산된다.
-                      readOnly={inputMode === "percent"}
+                      // 금액은 퍼센트에서 자동으로 계산된다.
+                      readOnly
+                      tabIndex={-1}
+                      aria-label={`${CATEGORIES[id].name} 금액`}
                       invalid={showOver}
                       describedBy={showOver ? `category-${id}-over` : undefined}
-                      onEdit={() => setLastEdited(id)}
                     />
                   </div>
                   <CategoryPercent
                     control={control}
                     setValue={setValue}
                     id={id}
-                    editable={inputMode === "percent"}
                     invalid={showOver}
                     onEdit={() => setLastEdited(id)}
                   />
@@ -219,54 +229,20 @@ function BudgetForm({ yearMonth, budget }: { yearMonth: string; budget: Budget }
   );
 }
 
-function ModeToggle({
-  value,
-  onChange,
-}: {
-  value: InputMode;
-  onChange: (mode: InputMode) => void;
-}) {
-  const options = [
-    { mode: "amount", label: "금액" },
-    { mode: "percent", label: "퍼센트" },
-  ] as const;
-
-  return (
-    <div role="group" aria-label="입력 방식" className="flex shrink-0 rounded-md bg-field p-0.5">
-      {options.map(({ mode, label }) => (
-        <button
-          key={mode}
-          type="button"
-          aria-pressed={value === mode}
-          onClick={() => onChange(mode)}
-          className={cn(
-            "h-7 rounded px-2.5 text-[11px] font-semibold transition-colors",
-            value === mode ? "bg-white text-primary shadow-sm" : "text-muted",
-          )}
-        >
-          {label}
-        </button>
-      ))}
-    </div>
-  );
-}
-
 /**
  * 목표 예산 대비 카테고리 예산 비율.
- * 퍼센트 입력 모드에서는 직접 고칠 수 있고, 고치면 금액을 목표 예산 × 퍼센트로 채운다.
+ * 퍼센트를 고치면 금액을 목표 예산 × 퍼센트로 채운다.
  */
 function CategoryPercent({
   control,
   setValue,
   id,
-  editable,
   invalid,
   onEdit,
 }: {
   control: Control<BudgetFormValues>;
   setValue: UseFormSetValue<BudgetFormValues>;
   id: CategoryId;
-  editable: boolean;
   invalid: boolean;
   onEdit: () => void;
 }) {
@@ -275,14 +251,6 @@ function CategoryPercent({
   const percent = targetAmount ? Math.round((toAmount(value) / targetAmount) * 100) : 0;
   // 입력 중에는 친 그대로 보여주고, 칸을 벗어나면 금액에서 다시 계산한 값을 보여준다.
   const [draft, setDraft] = useState<string | null>(null);
-
-  if (!editable) {
-    return (
-      <span className="flex h-10 w-[52px] items-center justify-center rounded-md bg-field text-[13px]">
-        {percent}%
-      </span>
-    );
-  }
 
   return (
     <div className="relative w-[52px]">
@@ -333,7 +301,9 @@ function AmountInput({
   readOnly = false,
   invalid = false,
   describedBy,
-  onEdit,
+  tabIndex,
+  "aria-label": ariaLabel,
+  onValueChange,
 }: {
   control: Control<BudgetFormValues>;
   name: AmountName;
@@ -342,7 +312,10 @@ function AmountInput({
   readOnly?: boolean;
   invalid?: boolean;
   describedBy?: string;
-  onEdit?: () => void;
+  tabIndex?: number;
+  "aria-label"?: string;
+  /** 값이 바뀌기 직전에 새 값으로 불린다. (이전 값은 아직 폼에 남아 있다) */
+  onValueChange?: (next: string) => void;
 }) {
   return (
     <Controller
@@ -357,6 +330,8 @@ function AmountInput({
             readOnly={readOnly}
             aria-invalid={invalid || !!fieldState.error}
             aria-describedby={describedBy}
+            aria-label={ariaLabel}
+            tabIndex={tabIndex}
             className={cn(
               inputClass,
               "pr-7",
@@ -365,9 +340,10 @@ function AmountInput({
             )}
             {...field}
             onChange={(e) => {
-              onEdit?.();
               const digits = e.target.value.replace(/\D/g, "").replace(/^0+(?=\d)/, "");
-              field.onChange(digits ? Number(digits).toLocaleString("ko-KR") : "");
+              const next = digits ? Number(digits).toLocaleString("ko-KR") : "";
+              onValueChange?.(next);
+              field.onChange(next);
             }}
           />
           <span className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-[13px]">

@@ -29,17 +29,23 @@ export const loginSchema = z.object({
   password: z.string().min(1, "비밀번호를 입력해 주세요."),
 });
 
-export const signupSchema = z.object({
-  email: z.string().min(1, "이메일을 입력해 주세요.").pipe(emailSchema),
-  password: passwordSchema,
-  name: z
-    .string()
-    .min(2, "이름은 2~10자로 입력해 주세요.")
-    .max(10, "이름은 2~10자로 입력해 주세요.")
-    .regex(/^[가-힣a-zA-Z ]+$/, "이름은 한글 또는 영문만 입력할 수 있어요."),
-  phoneNumber: phoneNumberSchema,
-  ...agreementsShape,
-});
+export const signupSchema = z
+  .object({
+    email: z.string().min(1, "이메일을 입력해 주세요.").pipe(emailSchema),
+    password: passwordSchema,
+    passwordConfirm: z.string().min(1, "비밀번호를 한 번 더 입력해 주세요."),
+    name: z
+      .string()
+      .min(2, "이름은 2~10자로 입력해 주세요.")
+      .max(10, "이름은 2~10자로 입력해 주세요.")
+      .regex(/^[가-힣a-zA-Z ]+$/, "이름은 한글 또는 영문만 입력할 수 있어요."),
+    phoneNumber: phoneNumberSchema,
+    ...agreementsShape,
+  })
+  .refine((v) => v.password === v.passwordConfirm, {
+    path: ["passwordConfirm"],
+    message: "비밀번호가 일치하지 않아요.",
+  });
 
 export const findEmailSchema = z.object({
   name: z.string().trim().min(1, "이름을 입력해 주세요."),

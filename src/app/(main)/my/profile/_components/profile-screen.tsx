@@ -135,6 +135,16 @@ function ProfileEditForm({ profile, reauthToken }: { profile: Profile; reauthTok
       )}
 
       <div className="mt-8 flex flex-col gap-5">
+        {/* 이름은 가입 때 받은 실명이라 수정 API가 없다. 카카오로만 가입했으면 이름이 없다. */}
+        {profile.name && (
+          <MyTextField
+            id="name"
+            label="이름"
+            value={profile.name}
+            readOnly
+            className="text-muted"
+          />
+        )}
         <MyTextField
           id="nickname"
           label="닉네임"

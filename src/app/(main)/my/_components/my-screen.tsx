@@ -40,7 +40,7 @@ export function MyScreen() {
           {profile ? (
             <>
               <ProfileAvatar imageUrl={profile.imageUrl} size={68} />
-              <p className="text-xl font-bold">{profile.nickname}</p>
+              <p className="text-xl font-bold">{profile.name || profile.nickname}</p>
             </>
           ) : (
             <span aria-hidden className="size-[68px] animate-pulse rounded-full bg-white/30" />

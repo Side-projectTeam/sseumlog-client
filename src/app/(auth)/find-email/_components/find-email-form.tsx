@@ -16,7 +16,6 @@ import { AlertDialog } from "../../_components/alert-dialog";
 import { AuthHeader } from "../../_components/auth-header";
 import { PhoneField } from "../../_components/phone-field";
 import { PrimaryButton } from "../../_components/primary-button";
-import { TextField } from "../../_components/text-field";
 
 const NOT_FOUND_MESSAGE = "가입된 계정이 없습니다.";
 
@@ -30,7 +29,7 @@ export function FindEmailForm() {
     formState: { errors },
   } = useForm<FindEmailFormValues>({
     resolver: zodResolver(findEmailSchema),
-    defaultValues: { name: "", phoneNumber: "" },
+    defaultValues: { phoneNumber: "" },
   });
 
   const findMutation = useMutation({ mutationFn: findEmail });
@@ -58,18 +57,10 @@ export function FindEmailForm() {
         <h2 className="text-xl leading-[1.4] font-bold">
           가입 당시 입력한
           <br />
-          이름과 휴대폰 번호를 입력해주세요
+          휴대폰 번호를 입력해주세요
         </h2>
 
         <div className="mt-[30px] flex flex-col gap-[17px]">
-          <TextField
-            id="name"
-            label="이름"
-            autoComplete="name"
-            placeholder="이름 입력"
-            error={errors.name?.message}
-            {...register("name")}
-          />
           <PhoneField
             id="phoneNumber"
             label="휴대폰 번호"
@@ -115,8 +106,12 @@ function FoundAccount({
         <br />이 계정으로 로그인 해주세요.
       </p>
 
-      <div className="mt-[30px] rounded-lg bg-field px-3 py-2">
-        <p className="text-sm">{account.email}</p>
+      {/* 서버가 이메일을 가려서(a***@gmail.com) 보내 준다. */}
+      <div className="mt-[30px] flex items-center justify-between gap-3 rounded-lg bg-field px-3 py-2">
+        <p className="min-w-0 truncate text-sm">{account.email}</p>
+        {account.createdAt && (
+          <p className="shrink-0 text-xs text-muted">가입일 {formatDate(account.createdAt)}</p>
+        )}
       </div>
 
       <PrimaryButton type="button" onClick={onLogin} className="mt-[17px]">
@@ -124,6 +119,13 @@ function FoundAccount({
       </PrimaryButton>
     </section>
   );
+}
+
+function formatDate(value: string) {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "";
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${date.getFullYear()}.${pad(date.getMonth() + 1)}.${pad(date.getDate())}`;
 }
 
 function formatPhoneNumber(value: string) {

@@ -68,7 +68,7 @@ export async function updateMyProfile(update: ProfileUpdate, reauthToken: string
 
 export async function uploadProfileImage(image: File) {
   const form = new FormData();
-  // 서버 업로드 한도(1MB)를 넘지 않게 먼저 줄인다.
+  // 서버 업로드 한도(5MB)를 넘지 않게 먼저 줄인다.
   const compressed = await compressImage(image);
   form.append(
     "image",
@@ -81,6 +81,11 @@ export async function uploadProfileImage(image: File) {
     { headers: { "Content-Type": "multipart/form-data" } },
   );
   return toProfile(data.data);
+}
+
+/** 로그인 상태에서 비밀번호를 바꾼다. 현재 비밀번호가 틀리면 401 INVALID_REAUTH_PASSWORD */
+export async function changePassword(body: { currentPassword: string; newPassword: string }) {
+  await apiClient.put<ApiResponse<null>>("/api/users/me/password", body);
 }
 
 /** 카카오로 가입한 계정에 이메일·비밀번호 로그인을 추가한다. (이메일 인증 PROFILE_EMAIL_LINK 먼저) */

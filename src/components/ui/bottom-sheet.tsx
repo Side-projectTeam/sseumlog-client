@@ -104,9 +104,10 @@ export function BottomSheet({
           )}
         </header>
 
+        {/* 스크롤 영역 맨 위 입력칸의 포커스 테두리(ring)가 잘리지 않게 위로 여백을 조금 둔다. */}
         <div
           className={cn(
-            "overflow-y-auto pb-[calc(env(safe-area-inset-bottom)+20px)]",
+            "-mt-1 overflow-y-auto pt-1 pb-[calc(env(safe-area-inset-bottom)+20px)]",
             !compact && "px-5",
           )}
         >

@@ -43,8 +43,10 @@ export async function login(body: LoginForm) {
 }
 
 export type FindEmailResponse = {
-  /** 서버에서 마스킹된 이메일 */
+  /** 서버에서 마스킹된 이메일 (예: a***@gmail.com) */
   email: string;
+  /** 가입 시각 (ISO 8601) */
+  createdAt: string | null;
 };
 
 // 계정이 없으면 404 USER_NOT_FOUND로 응답한다.

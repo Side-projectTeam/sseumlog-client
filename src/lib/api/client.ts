@@ -66,7 +66,9 @@ apiClient.interceptors.response.use(undefined, async (error) => {
     !isAxiosError(error) ||
     (status !== 401 && status !== 403) ||
     !error.config?.headers.Authorization ||
-    typeof window === "undefined"
+    typeof window === "undefined" ||
+    // 현재 비밀번호가 틀린 경우도 401이지만 토큰 문제가 아니라서 로그아웃하면 안 된다.
+    getApiErrorCode(error) === "INVALID_REAUTH_PASSWORD"
   ) {
     return Promise.reject(error);
   }

@@ -1,5 +1,5 @@
-/** 서버 업로드 한도(Spring 기본 1MB)보다 조금 작게 맞춘다. */
-const MAX_BYTES = 900 * 1024;
+/** 서버 업로드 한도(파일 5MB, 요청 전체 6MB)보다 여유 있게 맞춘다. */
+const MAX_BYTES = 4 * 1024 * 1024;
 const MAX_SIDE = 1600;
 
 /**

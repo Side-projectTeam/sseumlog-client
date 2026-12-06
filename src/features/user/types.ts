@@ -12,6 +12,8 @@ export type Profile = {
 export type ProfileUpdate = {
   nickname: string;
   phoneNumber: string;
+  /** 보내지 않으면 서버가 이름을 바꾸지 않는다. */
+  name?: string;
 };
 
 export type EmailLinkRequest = {
